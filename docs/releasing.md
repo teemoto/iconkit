@@ -156,6 +156,11 @@ A clean registry smoke test confirmed version output, all five presets,
 generation of 60 files, and ZIP integrity. The packed CLI depends on the exact
 matching version, `@icon-kit/core@0.1.0-alpha.1`.
 
+[GitHub prerelease
+v0.1.0-alpha.1](https://github.com/teemoto/iconkit/releases/tag/v0.1.0-alpha.1)
+was published on October 27, 2026. It links both npm packages, the successful
+publishing workflow, and the comparison with `v0.1.0-alpha.0`.
+
 The previous `0.1.0-alpha.0` packages remain available. [GitHub prerelease
 v0.1.0-alpha.0](https://github.com/teemoto/iconkit/releases/tag/v0.1.0-alpha.0)
 contains that release's notes and npm package links.
