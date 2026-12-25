@@ -48,9 +48,7 @@ jobs:
 
   android-consumer:
     name: Android consumer
-    # Keep the preinstalled Android SDK contract stable. ubuntu-latest moved to
-    # Ubuntu 26.04 without sdkmanager on PATH in December 2026.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -67,6 +65,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
