@@ -49,7 +49,9 @@ keeps release blockers separate from later roadmap work.
 - [x] Performance baseline and allowed regression threshold are documented.
 - [x] Current platform-contract review is dated and cites primary sources.
 - [x] npm installation, CLI quickstart, web UI, self-hosting, privacy, and
-      troubleshooting documentation are complete.
+      troubleshooting documentation are complete. CI verifies that the public
+      guides remain present, non-empty, discoverable from the README, and free
+      of broken local links.
 - [ ] Full local and CI quality gates pass from the stable release candidate.
 - [ ] Core and CLI package contents and matching dependency versions pass.
 - [ ] Stable packages install from the public registry in clean consumers.

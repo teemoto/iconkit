@@ -43,6 +43,9 @@ jobs:
       - name: Verify package contents
         run: corepack pnpm run test:pack
 
+      - name: Verify public documentation
+        run: corepack pnpm run test:docs
+
       - name: Check formatting
         run: corepack pnpm run format:check
 

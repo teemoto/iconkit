@@ -60,6 +60,7 @@ corepack pnpm run lint
 corepack pnpm run typecheck
 corepack pnpm run test
 corepack pnpm run test:e2e
+corepack pnpm run test:docs
 corepack pnpm run test:android-consumer:structure
 corepack pnpm run build
 corepack pnpm run test:pack

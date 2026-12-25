@@ -25,6 +25,7 @@ Run the full quality suite before opening a pull request:
 corepack pnpm run lint
 corepack pnpm run typecheck
 corepack pnpm run test
+corepack pnpm run test:docs
 corepack pnpm run build
 corepack pnpm run format:check
 ```

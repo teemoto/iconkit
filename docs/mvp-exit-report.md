@@ -2,7 +2,7 @@
 
 Date: December 24, 2026
 
-Reviewed commit: `a96a9ce837429f0090da2ae4aa45eee6d1932c50`
+Reviewed through commit: `2f9b922980cd2d0869b45e49967cc65f673deba7`
 
 Decision: **Conditional; do not publish a stable release yet.**
 
@@ -27,10 +27,10 @@ exercise.
 
 ## Technical Evidence
 
-- [CI run 41](https://github.com/teemoto/iconkit/actions/runs/51692602201)
+- [CI run 45](https://github.com/teemoto/iconkit/actions/runs/51699956051)
   passed quality checks, browser smoke tests, and Android consumer compilation
   at the reviewed commit.
-- The quality job passed linting, type checking, 99 unit/integration tests,
+- The quality job passed linting, type checking, 102 unit/integration tests,
   builds, package-content checks, and formatting.
 - The browser job passed the sample-to-download workflow and invalid-input,
   catalog, clear, and recovery workflow in a clean GitHub runner.
