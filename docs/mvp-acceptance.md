@@ -60,6 +60,8 @@ keeps release blockers separate from later roadmap work.
 - [x] Generated web and Android consumer artifacts pass their integration
       checks in GitHub Actions CI run 41.
 - [ ] Release notes, provenance, Git tag, npm dist-tags, and GitHub release agree.
+      Run `corepack pnpm run verify:release -- <version>` after publication to
+      verify the public registry, tag, provenance, and GitHub release evidence.
 
 ## Release Blockers
 

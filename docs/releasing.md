@@ -115,6 +115,17 @@ workflow performs the same exact-version install and 60-file generation in a
 clean temporary consumer after npm visibility and dist-tag checks pass. Then
 create the GitHub release from the already tagged and reviewed commit.
 
+After the GitHub release is public, verify the complete public evidence set:
+
+```sh
+corepack pnpm run verify:release -- 0.1.0-alpha.1
+```
+
+This checks both exact npm versions, the expected `alpha` or `latest` dist-tag,
+registry integrity and signatures, SLSA provenance, the CLI's exact core
+dependency, the Git tag's resolved commit, and the GitHub release target and
+prerelease state. Any disagreement fails the command.
+
 ## Trusted-publisher setup
 
 Configure both npm packages for the repository `teemoto/iconkit` and workflow
