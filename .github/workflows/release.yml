@@ -74,6 +74,10 @@ jobs:
           ICONKIT_REQUIRE_TAG: ${{ inputs.publish }}
         run: node scripts/verify-release.mjs "v${RELEASE_VERSION}"
 
+      - name: Verify stable usability evidence
+        if: ${{ !contains(inputs.version, '-') }}
+        run: corepack pnpm run verify:usability
+
       - name: Select npm dist-tag
         id: npm-dist-tag
         run: >-

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "participant-a",
+  "date": "2026-12-25",
+  "participant": {
+    "outsideProject": true,
+    "experience": "Frontend developer familiar with asset pipelines",
+    "operatingSystem": "Example OS and version",
+    "browser": "Example browser and version",
+    "startingPoint": "svg"
+  },
+  "timing": {
+    "totalSecondsToZipAndConfig": 240
+  },
+  "outcome": {
+    "zipDownloaded": true,
+    "configDownloaded": true,
+    "completedWithoutAssistance": true,
+    "blockingFailure": false,
+    "result": "pass-with-findings"
+  },
+  "friction": [
+    "Example observation; replace this with what actually occurred."
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "summary": "Example finding; replace or remove it.",
+      "releaseBlocker": false,
+      "status": "accepted",
+      "retested": false
+    }
+  ]
+}

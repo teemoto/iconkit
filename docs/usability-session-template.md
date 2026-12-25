@@ -4,6 +4,11 @@ Use this template for each of the three required sessions with a developer who
 has not worked on IconKit. Do not explain the interface or lead the participant
 unless they become blocked; record any assistance as a finding.
 
+After the session, copy the machine-readable
+[`usability-sessions/session-record.example.json`](usability-sessions/session-record.example.json)
+and record the release evidence. The stable release workflow validates exactly
+three records with `corepack pnpm run verify:usability`.
+
 ## Session Context
 
 - Date:

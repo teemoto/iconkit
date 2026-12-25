@@ -43,7 +43,8 @@ keeps release blockers separate from later roadmap work.
 - [ ] Three usability-session records with participant context, completion
       result, time to first export, and observed friction.
       Use [`usability-session-template.md`](usability-session-template.md) for
-      a consistent, minimally led protocol.
+      a consistent, minimally led protocol. The stable release workflow checks
+      the three machine-readable records with `verify:usability`.
 - [x] Automated browser smoke tests pass locally and in GitHub Actions CI run
       41 at commit `a96a9ce`.
 - [x] Performance baseline and allowed regression threshold are documented.

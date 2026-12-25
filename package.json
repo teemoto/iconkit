@@ -18,6 +18,7 @@
     "test:pack": "pnpm build && node scripts/package-smoke.js",
     "benchmark": "pnpm --filter @icon-kit/core build && node scripts/benchmark-generation.js",
     "verify:release": "node scripts/verify-public-release.mjs",
+    "verify:usability": "node scripts/verify-usability-sessions.mjs",
     "build": "pnpm -r --if-present run build",
     "format:check": "prettier --check .",
     "dev": "pnpm --filter @icon-kit/web dev"
