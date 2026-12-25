@@ -12,6 +12,7 @@
   font-weight: 400;
   line-height: 1.5;
   font-size: 14px;
+  --muted-text: #536057;
 }
 * {
   box-sizing: border-box;
@@ -102,7 +103,7 @@ a {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1px;
-  color: #77817b;
+  color: var(--muted-text);
   border: 1px solid #d8ded6;
   padding: 3px 6px;
   border-radius: 4px;
@@ -113,7 +114,7 @@ a {
   align-items: center;
   gap: 8px;
   font-size: 11px;
-  color: #717971;
+  color: var(--muted-text);
 }
 .status-dot {
   display: inline-block;
@@ -137,7 +138,7 @@ main {
   font-size: 10px;
   letter-spacing: 1.9px;
   font-weight: 650;
-  color: #79837b;
+  color: var(--muted-text);
   margin: 0 0 19px;
 }
 h1 {
@@ -157,7 +158,7 @@ h1 span {
 .intro-copy {
   font-size: 16px;
   line-height: 1.65;
-  color: #788077;
+  color: var(--muted-text);
   margin: 23px 0 0;
 }
 .intro-aside {
@@ -175,7 +176,7 @@ h1 span {
 }
 .privacy {
   font-size: 10px;
-  color: #8a9285;
+  color: var(--muted-text);
 }
 .workspace {
   display: grid;
@@ -211,14 +212,14 @@ h2 {
 h2 > span {
   font-size: 10px;
   font-weight: 450;
-  color: #8b9587;
+  color: var(--muted-text);
   padding-right: 10px;
 }
 .text-button {
   border: 0;
   background: transparent;
   padding: 0;
-  color: #7a8177;
+  color: var(--muted-text);
   font-size: 12px;
   text-decoration: underline;
   text-decoration-color: #c8ccc3;
@@ -251,7 +252,7 @@ h2 > span {
 }
 .upload-zone > span:last-of-type {
   font-size: 12px;
-  color: #8b9185;
+  color: var(--muted-text);
 }
 .upload-icon {
   font-size: 23px;
@@ -275,7 +276,7 @@ h2 > span {
 }
 .source-meta {
   font-size: 12px;
-  color: #6f7c66;
+  color: var(--muted-text);
   overflow-wrap: anywhere;
   margin: 11px 0 8px;
 }
@@ -288,7 +289,7 @@ h2 > span {
   align-items: center;
   gap: 10px;
   margin: 18px 0 12px;
-  color: #8b9185;
+  color: var(--muted-text);
   font-size: 12px;
 }
 .source-divider::before,
@@ -363,7 +364,7 @@ select {
 }
 output {
   font-size: 10px;
-  color: #849078;
+  color: var(--muted-text);
   font-variant-numeric: tabular-nums;
 }
 input[type='range'] {
@@ -401,7 +402,7 @@ input[type='color']::-webkit-color-swatch {
   align-items: center;
   gap: 8px;
   font-size: 10px;
-  color: #7b8376;
+  color: var(--muted-text);
 }
 .color-control {
   display: flex;
@@ -423,13 +424,13 @@ input[type='color']::-webkit-color-swatch {
 }
 .field-hint {
   font-size: 12px;
-  color: #919889;
+  color: var(--muted-text);
   line-height: 1.6;
   margin: 12px 0 0;
 }
 .count-badge {
   font-size: 9px;
-  color: #79866f;
+  color: var(--muted-text);
   background: #f0f3e9;
   border-radius: 4px;
   padding: 3px 6px;
@@ -454,7 +455,7 @@ input[type='color']::-webkit-color-swatch {
 }
 .preset-options small {
   margin-left: auto;
-  color: #909989;
+  color: var(--muted-text);
   font-size: 9px;
 }
 .primary-button,
@@ -554,11 +555,11 @@ input[type='color']::-webkit-color-swatch {
   bottom: 17px;
   font-size: 8px;
   letter-spacing: 1.4px;
-  color: #9ba38f;
+  color: var(--muted-text);
 }
 #empty-preview {
   text-align: center;
-  color: #8c997e;
+  color: var(--muted-text);
   font-size: 12px;
 }
 #empty-preview > span {
@@ -586,7 +587,7 @@ input[type='color']::-webkit-color-swatch {
   border: 1px solid #e1e5d9;
   border-radius: 13px;
   padding: 5px 10px;
-  color: #9aa292;
+  color: var(--muted-text);
   background: #fffefa;
   font-size: 8px;
 }
@@ -622,7 +623,7 @@ input[type='color']::-webkit-color-swatch {
 }
 .surface-card > p {
   font-size: 9px;
-  color: #9ca48f;
+  color: var(--muted-text);
   margin: 12px 0 0;
 }
 .browser-mock {
@@ -653,7 +654,7 @@ input[type='color']::-webkit-color-swatch {
   border-radius: 5px 5px 0;
   font-size: 8px;
   white-space: nowrap;
-  color: #7d8575;
+  color: var(--muted-text);
 }
 .browser-tab img {
   width: 16px;
@@ -668,7 +669,7 @@ input[type='color']::-webkit-color-swatch {
   background: #fffefa;
   padding: 7px;
   font-size: 8px;
-  color: #a3aa97;
+  color: var(--muted-text);
 }
 .home-mock {
   height: 101px;
@@ -686,7 +687,7 @@ input[type='color']::-webkit-color-swatch {
   align-items: center;
   gap: 5px;
   font-size: 7px;
-  color: #6d7c5e;
+  color: var(--muted-text);
 }
 .home-icon img {
   width: 47px;
@@ -722,7 +723,7 @@ input[type='color']::-webkit-color-swatch {
 }
 .platform-kicker {
   display: block;
-  color: #8b9684;
+  color: var(--muted-text);
   font-size: 8px;
   font-weight: 650;
   letter-spacing: 1.35px;
@@ -745,7 +746,7 @@ input[type='color']::-webkit-color-swatch {
   border: 1px solid #dce2d5;
   border-radius: 999px;
   background: #f7f8f2;
-  color: #7a8675;
+  color: var(--muted-text);
   font-size: 8px;
   padding: 5px 8px;
 }
@@ -784,7 +785,7 @@ input[type='color']::-webkit-color-swatch {
   font-weight: 600;
 }
 .android-preview-card span {
-  color: #98a092;
+  color: var(--muted-text);
   font-size: 8px;
   line-height: 1.4;
 }
@@ -859,7 +860,7 @@ input[type='color']::-webkit-color-swatch {
   padding-left: 17px;
 }
 .android-output-summary span {
-  color: #8b9587;
+  color: var(--muted-text);
   font-size: 8px;
   line-height: 1.2;
 }
@@ -875,14 +876,14 @@ input[type='color']::-webkit-color-swatch {
   border-top: 1px solid #e3e7da;
   padding-top: 16px;
   font-size: 10px;
-  color: #78856b;
+  color: var(--muted-text);
 }
 .output-details summary {
   cursor: pointer;
 }
 .output-details summary span {
   float: right;
-  color: #9ba58e;
+  color: var(--muted-text);
 }
 .output-details ul {
   font-family: ui-monospace, monospace;
@@ -894,7 +895,7 @@ input[type='color']::-webkit-color-swatch {
 }
 .status-message {
   font-size: 10px;
-  color: #6f8060;
+  color: var(--muted-text);
   margin-top: 19px;
 }
 .status-message.error {
@@ -902,7 +903,7 @@ input[type='color']::-webkit-color-swatch {
 }
 .diagnostics {
   font-size: 10px;
-  color: #8b7952;
+  color: #70552d;
   padding-left: 15px;
   margin: 10px 0;
 }
@@ -914,13 +915,13 @@ footer {
   justify-content: space-between;
   padding: 28px 0 35px;
   font-size: 10px;
-  color: #959c8b;
+  color: var(--muted-text);
 }
 footer > span:first-child {
   font-family: Georgia, serif;
   font-style: italic;
   font-size: 14px;
-  color: #7e8d6e;
+  color: var(--muted-text);
 }
 @media (min-width: 1350px) {
   .hero-preview {

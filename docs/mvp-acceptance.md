@@ -27,16 +27,17 @@ keeps release blockers separate from later roadmap work.
 
 ## Quality And Adoption Requirements
 
-| Requirement                               | Status      | Remaining acceptance                                                            |
-| ----------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| New user exports in under five minutes    | Open        | Run three outside-developer sessions and record timings                         |
-| Supported-browser and responsive behavior | Passed      | Cross-browser manual pass plus automated Chromium critical-flow smoke tests     |
-| Deterministic generation                  | Passed      | Repeated output hashes and byte-identical ZIP reproduction                      |
-| Safe untrusted input handling             | Passed      | SVG allowlist, PNG limits, path checks, dependency audit                        |
-| Performance baseline                      | Passed      | Separate three-preset and complete-MVP baselines have an approved threshold     |
-| Open-source adoption documentation        | Passed      | npm install, CLI, UI, self-hosting, privacy, and troubleshooting are documented |
-| Current platform output contracts         | Passed      | December 24 review confirms all five version-1 contracts remain valid           |
-| Reproducible public release               | Conditional | Alpha release passed; stable tag and clean-consumer verification remain         |
+| Requirement                               | Status      | Remaining acceptance                                                              |
+| ----------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| New user exports in under five minutes    | Open        | Run three outside-developer sessions and record timings                           |
+| Supported-browser and responsive behavior | Passed      | Cross-browser manual pass plus automated Chromium critical-flow smoke tests       |
+| Accessibility and keyboard operation      | Passed      | Labels, live status, keyboard catalog flow, focus states, and zero Axe violations |
+| Deterministic generation                  | Passed      | Repeated output hashes and byte-identical ZIP reproduction                        |
+| Safe untrusted input handling             | Passed      | SVG allowlist, PNG limits, path checks, dependency audit                          |
+| Performance baseline                      | Passed      | Separate three-preset and complete-MVP baselines have an approved threshold       |
+| Open-source adoption documentation        | Passed      | npm install, CLI, UI, self-hosting, privacy, and troubleshooting are documented   |
+| Current platform output contracts         | Passed      | December 24 review confirms all five version-1 contracts remain valid             |
+| Reproducible public release               | Conditional | Alpha release passed; stable tag and clean-consumer verification remain           |
 
 ## Required Stable-Release Evidence
 

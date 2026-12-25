@@ -1,5 +1,33 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { resolve } from 'node:path';
+
+const expectNoAccessibilityViolations = async (
+  page: import('@playwright/test').Page,
+) => {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(
+    results.violations.map(({ id, impact, nodes }) => ({
+      id,
+      impact,
+      targets: nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+};
+
+test('has no detectable accessibility violations before or after generation', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#status')).toHaveText(
+    'Choose a source or try the sample to begin.',
+  );
+  await expectNoAccessibilityViolations(page);
+
+  await page.getByRole('button', { name: 'Try the sample' }).click();
+  await expect(page.locator('#status')).toHaveText('Your asset kit is ready.');
+  await expectNoAccessibilityViolations(page);
+});
 
 test('creates, previews, and downloads a reproducible asset kit', async ({
   page,
