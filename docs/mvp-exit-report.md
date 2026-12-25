@@ -68,6 +68,9 @@ After usability approval:
    version.
 4. Tag the reviewed commit and publish through the protected npm environment.
 5. Verify the public packages in clean CLI, core, web, and Android consumers.
+   The release workflow automatically covers an exact-version core and CLI
+   install plus full asset generation; web and Android consumers remain
+   explicit post-publication checks.
 6. Confirm npm provenance, dist-tags, the Git tag, release notes, and GitHub
    release all identify the same version and commit.
 

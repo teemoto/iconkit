@@ -103,8 +103,10 @@ corepack pnpm dlx @icon-kit/cli@alpha generate \
 ```
 
 Confirm that the reported version is the release version, generation succeeds,
-the ZIP opens, and npm displays provenance for both packages. Then create the
-GitHub release from the already tagged and reviewed commit.
+the ZIP opens, and npm displays provenance for both packages. The publishing
+workflow performs the same exact-version install and 60-file generation in a
+clean temporary consumer after npm visibility and dist-tag checks pass. Then
+create the GitHub release from the already tagged and reviewed commit.
 
 ## Trusted-publisher setup
 
