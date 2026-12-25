@@ -62,7 +62,8 @@ After usability approval:
 1. Select the stable version and update both public packages and the
    changelog.
 2. Run the full local release gate and a non-publishing release workflow from
-   the exact candidate commit.
+   the exact candidate commit. The workflow must pass browser and full Android
+   consumer checks, not only structural validation.
 3. Inspect both tarballs and confirm the CLI depends on the identical core
    version.
 4. Tag the reviewed commit and publish through the protected npm environment.

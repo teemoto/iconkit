@@ -21,8 +21,9 @@ packed files and version metadata before authorizing the registry operation.
    corepack pnpm run lint
    corepack pnpm run typecheck
    corepack pnpm run test
-   corepack pnpm run test:android-consumer:structure
    corepack pnpm run build
+   corepack pnpm run test:e2e
+   corepack pnpm run test:android-consumer
    corepack pnpm run test:pack
    corepack pnpm run format:check
    corepack pnpm audit --prod --audit-level moderate
@@ -73,8 +74,10 @@ The current release setup is:
 5. Keep the workflow's `publish` input disabled until the reviewed release
    commit is tagged.
 
-The workflow runs these commands only after the explicit publish gate.
-Prerelease publication uses the `alpha` dist-tag:
+The workflow runs these commands only after the explicit publish gate. It
+selects `alpha` for prerelease versions containing a hyphen and `latest` for
+stable versions, then verifies that the selected dist-tag points to the
+published version. For the current prerelease, the equivalent commands are:
 
 ```sh
 npm publish ./release-artifacts/icon-kit-core-0.1.0-alpha.1.tgz \
