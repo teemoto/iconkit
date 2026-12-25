@@ -2,6 +2,9 @@ packages:
   - apps/*
   - packages/*
 
+overrides:
+  'vite@>=8.2.0 <8.2.5': 8.4.6
+
 onlyBuiltDependencies:
   - esbuild
 
