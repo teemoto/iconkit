@@ -30,7 +30,9 @@ packed files and version metadata before authorizing the registry operation.
    ```
 
 4. Create and inspect both release tarballs. Confirm that the CLI tarball
-   depends on the matching core version.
+   depends on the matching core version. The release workflow also records the
+   selected commit, version, npm dist-tag, byte sizes, and SHA-256 hashes in
+   `release-manifest.json` beside the tarballs.
 
    ```sh
    mkdir -p release-artifacts
@@ -55,6 +57,11 @@ runtime dependency. It targets an `npm` environment, requests only read-only
 repository access plus `id-token: write`, and records npm provenance. Its
 `publish` input defaults to false. Create and protect the environment before
 the first publishing run.
+
+Before either `npm publish` command runs, the publish job verifies the
+downloaded tarballs against the manifest produced by the prepare job. A commit,
+version, dist-tag, filename, size, or SHA-256 mismatch stops publication. This
+keeps the reviewed package bytes identical to the published package bytes.
 
 The first alpha used a granular npm token because `@icon-kit/core` did not yet
 exist and could not have a package-level trusted publisher. Both packages now

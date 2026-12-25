@@ -55,6 +55,8 @@ keeps release blockers separate from later roadmap work.
 - [ ] Full local and CI quality gates pass from the stable release candidate.
 - [ ] Core and CLI package contents and matching dependency versions pass.
 - [ ] Stable packages install from the public registry in clean consumers.
+- [x] The release workflow binds reviewed tarballs to the selected commit,
+      version, npm dist-tag, byte sizes, and SHA-256 hashes before publication.
 - [x] Generated web and Android consumer artifacts pass their integration
       checks in GitHub Actions CI run 41.
 - [ ] Release notes, provenance, Git tag, npm dist-tags, and GitHub release agree.

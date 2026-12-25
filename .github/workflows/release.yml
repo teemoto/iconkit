@@ -101,11 +101,18 @@ jobs:
           corepack pnpm --filter @icon-kit/core pack --pack-destination release-artifacts
           corepack pnpm --filter @icon-kit/cli pack --pack-destination release-artifacts
 
+      - name: Record release artifact identity
+        run: >-
+          node scripts/release-manifest.mjs create
+          "${RELEASE_VERSION}" release-artifacts
+
       - name: Upload reviewed tarballs
         uses: actions/upload-artifact@v7
         with:
           name: iconkit-${{ inputs.version }}
-          path: release-artifacts/*.tgz
+          path: |
+            release-artifacts/*.tgz
+            release-artifacts/release-manifest.json
           if-no-files-found: error
 
   publish:
@@ -143,6 +150,11 @@ jobs:
         with:
           name: iconkit-${{ inputs.version }}
           path: release-artifacts
+
+      - name: Verify reviewed artifact identity
+        run: >-
+          node scripts/release-manifest.mjs verify
+          "${RELEASE_VERSION}" release-artifacts
 
       - name: Publish core to npm
         run: >-
