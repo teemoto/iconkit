@@ -84,6 +84,7 @@ corepack pnpm run format:check
 - [GitHub Actions recipe](docs/github-actions.md)
 - [Release process](docs/releasing.md)
 - [MVP acceptance checklist](docs/mvp-acceptance.md)
+- [MVP exit report](docs/mvp-exit-report.md)
 - [Usability session template](docs/usability-session-template.md)
 - [Product requirements](outputs/iconkit-mvp-prd.md)
 - [Phased roadmap](outputs/iconkit-phased-requirements.md)

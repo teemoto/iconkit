@@ -44,8 +44,8 @@ keeps release blockers separate from later roadmap work.
       result, time to first export, and observed friction.
       Use [`usability-session-template.md`](usability-session-template.md) for
       a consistent, minimally led protocol.
-- [x] Automated browser smoke tests pass locally; the CI job is configured and
-      awaits its first remote run.
+- [x] Automated browser smoke tests pass locally and in GitHub Actions CI run
+      41 at commit `a96a9ce`.
 - [x] Performance baseline and allowed regression threshold are documented.
 - [x] Current platform-contract review is dated and cites primary sources.
 - [x] npm installation, CLI quickstart, web UI, self-hosting, privacy, and
@@ -53,7 +53,8 @@ keeps release blockers separate from later roadmap work.
 - [ ] Full local and CI quality gates pass from the stable release candidate.
 - [ ] Core and CLI package contents and matching dependency versions pass.
 - [ ] Stable packages install from the public registry in clean consumers.
-- [ ] Generated web and Android consumer artifacts pass their integration checks.
+- [x] Generated web and Android consumer artifacts pass their integration
+      checks in GitHub Actions CI run 41.
 - [ ] Release notes, provenance, Git tag, npm dist-tags, and GitHub release agree.
 
 ## Release Blockers
