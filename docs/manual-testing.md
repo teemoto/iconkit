@@ -72,7 +72,7 @@ corepack pnpm format:check
 ```
 
 The structure check works without an Android toolchain. With JDK 17, Gradle
-9.5, Android SDK Platform 37, and Build Tools 36.0.0 installed, run the full
+9.5, Android SDK Platform 36, and Build Tools 36.0.0 installed, run the full
 consumer check:
 
 ```sh
