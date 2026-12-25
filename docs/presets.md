@@ -40,6 +40,11 @@ IconKit therefore renders this preset on a square canvas. It substitutes a
 white background when the shared config requests transparency and reports both
 adjustments as generation warnings.
 
+Apple also supports a single 1024px asset and layered Icon Composer files with
+multiple appearance variants. IconKit version 1 intentionally emits the still
+supported nonlayered, all-sizes default appearance. Dark, clear, tinted, and
+layered variants are outside the single-mark MVP.
+
 ## Android app icon (`android-app-icon`)
 
 The preset creates a drop-in `android/app/src/main/res` tree with adaptive
@@ -72,3 +77,5 @@ compression settings, and timestamps are fixed.
 
 The implemented Android output contract is documented in
 [`outputs/iconkit-android-asset-contract.md`](../outputs/iconkit-android-asset-contract.md).
+The current five-preset platform review is recorded in
+[`platform-contract-review-2026-12-24.md`](platform-contract-review-2026-12-24.md).

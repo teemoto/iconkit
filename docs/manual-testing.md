@@ -63,6 +63,7 @@ Confirm generation succeeds without a source argument.
 corepack pnpm lint
 corepack pnpm typecheck
 corepack pnpm test
+corepack pnpm test:e2e
 corepack pnpm test:android-consumer:structure
 corepack pnpm build
 corepack pnpm test:pack

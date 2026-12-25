@@ -161,6 +161,50 @@ v0.1.0-alpha.1](https://github.com/teemoto/iconkit/releases/tag/v0.1.0-alpha.1)
 was published on October 27, 2026. It links both npm packages, the successful
 publishing workflow, and the comparison with `v0.1.0-alpha.0`.
 
+### External web validation
+
+A clean web consumer outside the monorepo passed on November 21, 2026:
+
+- Installing both packages through the npm `alpha` tag resolved
+  `@icon-kit/core@0.1.0-alpha.1` and `@icon-kit/cli@0.1.0-alpha.1` directly from
+  `registry.npmjs.org`, with the published integrity hashes and no workspace
+  links.
+- `npm audit` reported no known vulnerabilities in the seven-package consumer
+  dependency tree.
+- The installed core API initialized its packaged WASM, generated 13 files for
+  the `web-favicon` and `pwa` presets, and produced a valid 23,693-byte ZIP.
+- The installed CLI generated 14 consumer files from an SVG source. ZIP
+  integrity and every generated manifest hash passed.
+- A static web build verified all nine generated favicon and PWA assets. The
+  served page, web manifest, and seven referenced assets returned successfully
+  over HTTP with the expected PNG, ICO, HTML, and manifest content types.
+
+### External Android validation
+
+A clean Android consumer outside the monorepo passed on November 22, 2026:
+
+- Installing the CLI through the npm `alpha` tag resolved
+  `@icon-kit/cli@0.1.0-alpha.1` and its exact
+  `@icon-kit/core@0.1.0-alpha.1` dependency directly from
+  `registry.npmjs.org`, with the published integrity hashes and no workspace
+  links. `npm audit` reported no known vulnerabilities.
+- The installed CLI generated 33 consumer files. The Android preset contained
+  27 application resources, including 25 PNGs across the five Android density
+  buckets and two adaptive-icon XML files, plus the Play Store icon.
+- All generated manifest hashes and ZIP entries passed. The resources were
+  copied into a minimal Android project whose manifest references both the
+  standard and round launcher icons.
+- Google's checksum-verified AAPT2 `9.3.3-15703166` compiled all 28 project
+  resources and linked them against Android Platform 37.0 into a valid
+  29-entry resource APK. Its resource table contained the standard, round,
+  background, foreground, and monochrome launcher resources, and its packaged
+  manifest retained min SDK 23 and target SDK 37.
+
+The machine had no JDK or Gradle installation, so
+`:app:processDebugResources` was not run through Gradle. The standalone AAPT2
+compile and link steps covered Android resource syntax, reference resolution,
+manifest linking, and final resource packaging.
+
 The previous `0.1.0-alpha.0` packages remain available. [GitHub prerelease
 v0.1.0-alpha.0](https://github.com/teemoto/iconkit/releases/tag/v0.1.0-alpha.0)
 contains that release's notes and npm package links.

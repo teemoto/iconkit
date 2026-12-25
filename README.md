@@ -21,6 +21,18 @@ alpha presets are `web-favicon`, `pwa`, `ios-app-icon`, `android-app-icon`, and
 
 ## Quick start
 
+Run the published alpha CLI without installing it globally:
+
+```sh
+corepack pnpm dlx @icon-kit/cli@alpha generate --source logo.svg --out iconkit-output --zip
+```
+
+See the [getting-started guide](docs/getting-started.md) for project
+installation, configuration reproduction, the browser composer, and
+troubleshooting.
+
+## Contributor setup
+
 IconKit uses Node.js `24.11.1` and pnpm `11.22.0` through Corepack.
 
 ```sh
@@ -47,6 +59,7 @@ Run the complete quality gate:
 corepack pnpm run lint
 corepack pnpm run typecheck
 corepack pnpm run test
+corepack pnpm run test:e2e
 corepack pnpm run test:android-consumer:structure
 corepack pnpm run build
 corepack pnpm run test:pack
@@ -58,13 +71,20 @@ corepack pnpm run format:check
 - [CLI reference](packages/cli/README.md)
 - [Core API](packages/core/README.md)
 - [Web app](apps/web/README.md)
+- [Getting started](docs/getting-started.md)
+- [Self-hosting](docs/self-hosting.md)
+- [Privacy model](docs/privacy.md)
 - [Configuration reference](docs/configuration.md)
 - [Preset and output reference](docs/presets.md)
 - [Android asset contract](outputs/iconkit-android-asset-contract.md)
 - [Manual test plan](docs/manual-testing.md)
 - [Dependency audit](docs/dependency-audit-2026-10-18.md)
+- [Performance baseline](docs/performance.md)
+- [Current platform contract review](docs/platform-contract-review-2026-12-24.md)
 - [GitHub Actions recipe](docs/github-actions.md)
 - [Release process](docs/releasing.md)
+- [MVP acceptance checklist](docs/mvp-acceptance.md)
+- [Usability session template](docs/usability-session-template.md)
 - [Product requirements](outputs/iconkit-mvp-prd.md)
 - [Phased roadmap](outputs/iconkit-phased-requirements.md)
 - [Contributing](CONTRIBUTING.md)

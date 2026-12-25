@@ -1,0 +1,42 @@
+# IconKit Performance Baseline
+
+IconKit measures warm generation time with the pinned Node.js runtime and the
+repository benchmark script:
+
+```sh
+corepack pnpm benchmark
+```
+
+The benchmark initializes the PNG and SVG WebAssembly modules once, performs
+one unmeasured warm-up generation per scenario, and reports the median of five
+measured runs. Both scenarios include deterministic ZIP creation.
+
+## Accepted Baseline
+
+The baseline was refreshed on December 24, 2026 using Node.js `24.11.1` and
+pnpm `11.22.0` on the development Apple Silicon Mac:
+
+| Scenario                 |                                      Presets |   Median | Observed range |
+| ------------------------ | -------------------------------------------: | -------: | -------------: |
+| Original web alpha scope |               favicon, PWA, Chrome extension |  17.8 ms |   16.5–18.6 ms |
+| Complete MVP scope       | favicon, PWA, iOS, Android, Chrome extension | 200.3 ms | 197.3–208.9 ms |
+
+The earlier 17.8 ms journal entry measured only the original three web
+presets. The benchmark kept its old `all-presets` scenario name after iOS and
+Android were added, making the later approximately 200 ms result look like a
+regression. The renderer did not become ten times slower for the same work:
+the complete scenario adds the iOS asset catalog and Android adaptive, themed,
+legacy, round, density, and Play Store outputs.
+
+## Release Threshold
+
+For the same pinned runtime and development machine, the complete five-preset
+scenario should remain at or below a 300 ms median. A median above 300 ms must
+be investigated before release. A median above 500 ms is release-blocking
+unless an intentional output-quality or platform-contract change is reviewed
+and this baseline is updated.
+
+These are regression thresholds, not cross-machine performance promises.
+Results from CI or different hardware should be compared with a baseline taken
+on that same environment. User-perceived export timing remains part of the
+three required usability sessions.
