@@ -47,6 +47,13 @@ Keep source ingestion secure and deterministic. SVG inputs are untrusted; do not
 - Preserve compatibility for saved configuration when practical. If a breaking change is necessary, explain its migration path.
 - Use clear, imperative commit messages, such as `feat: add PWA preset` or `fix: preserve PNG transparency`.
 
+## Issue Triage
+
+Maintainers classify reports using the severity, scope, label, and closure
+rules in the [issue triage guide](docs/triage.md). Issues marked `good first
+issue` or `help wanted` should include an acceptance condition and relevant
+verification before a contributor begins work.
+
 ## Presets and Asset Sources
 
 Changes to target presets must identify the platform source for dimensions, filenames, and required metadata. Bundled icon assets must have a compatible license and clear attribution requirements before they are added.

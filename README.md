@@ -86,6 +86,7 @@ corepack pnpm run format:check
 - [MVP acceptance checklist](docs/mvp-acceptance.md)
 - [MVP exit report](docs/mvp-exit-report.md)
 - [Usability session template](docs/usability-session-template.md)
+- [Issue triage guide](docs/triage.md)
 - [Product requirements](outputs/iconkit-mvp-prd.md)
 - [Phased roadmap](outputs/iconkit-phased-requirements.md)
 - [Contributing](CONTRIBUTING.md)
