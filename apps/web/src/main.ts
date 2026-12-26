@@ -8,8 +8,8 @@ import {
   inspectSvg,
   listPresets,
   LUCIDE_CATALOG_VERSION,
+  migrateConfig,
   serializeConfig,
-  validateConfig,
   type Diagnostic,
   type GeneratedBundle,
   type GeneratedFile,
@@ -658,7 +658,7 @@ configInput.addEventListener('change', async () => {
   const selected = configInput.files?.[0];
   if (!selected) return;
   try {
-    const result = validateConfig(JSON.parse(await selected.text()));
+    const result = migrateConfig(JSON.parse(await selected.text()));
     if (!result.value)
       throw new Error(result.diagnostics.map((item) => item.message).join(' '));
     applyConfig(result.value);

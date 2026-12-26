@@ -57,7 +57,7 @@ input and is tracked separately from the common SVG workflow.
 ## Browser Bundle Budget
 
 The curated icon catalog is a lazy JavaScript chunk and is not referenced by
-the initial HTML. The December 26 production build emits a 163.91 kB initial
+the initial HTML. The December 26 production build emits a 164.86 kB initial
 entry and an 89.70 kB catalog chunk before compression. The initial entry must
 remain at or below 190 KiB. `corepack pnpm run verify:web-bundle` checks the
 budget and proves that a known catalog record exists only in one deferred

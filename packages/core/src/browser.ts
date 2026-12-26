@@ -7,6 +7,7 @@ export type {
   SourceFormat,
 } from './index.js';
 export { validateConfig } from './config.js';
+export { migrateConfig } from './config-migration.js';
 export { initializePngDecoder, inspectPng } from './png.js';
 export { inspectSvg } from './svg.js';
 export { initializeSvgRasterizer } from './png-renderer.js';

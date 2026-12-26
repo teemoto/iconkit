@@ -9,7 +9,7 @@ import type {
   SourceFormat,
   ValidationResult,
 } from './index.js';
-import { validateConfig } from './config.js';
+import { migrateConfig } from './config-migration.js';
 import { inspectSvg, type SvgAsset } from './svg.js';
 import { decodePng } from './png.js';
 import { composeSvg } from './compose-svg.js';
@@ -122,7 +122,7 @@ interface Prepared {
 async function prepare(
   request: GenerateBundleRequest,
 ): Promise<ValidationResult<Prepared>> {
-  const validated = validateConfig(request.config);
+  const validated = migrateConfig(request.config);
   if (!validated.valid || !validated.value)
     return { valid: false, diagnostics: validated.diagnostics };
   const config = validated.value;

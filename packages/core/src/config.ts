@@ -7,6 +7,7 @@ export const PRESET_IDS = [
   'android-app-icon',
   'chrome-extension',
 ] as const;
+export const CURRENT_CONFIG_VERSION = 1 as const;
 
 function hasControlCharacter(value: string): boolean {
   return Array.from(value).some((character) => character.charCodeAt(0) < 32);
@@ -61,8 +62,11 @@ export function validateConfig(
     [],
     ['$schema', 'version', 'source', 'canvas', 'targets', 'vectorOutput'],
   );
-  if (config.version !== 1)
-    fail(['version'], 'Only config version 1 is supported.');
+  if (config.version !== CURRENT_CONFIG_VERSION)
+    fail(
+      ['version'],
+      `Only config version ${CURRENT_CONFIG_VERSION} is supported.`,
+    );
   if (
     config.$schema !== undefined &&
     config.$schema !== 'https://iconkit.dev/schemas/iconkit.config.schema.json'

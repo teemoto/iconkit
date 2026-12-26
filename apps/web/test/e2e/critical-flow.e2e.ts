@@ -92,6 +92,27 @@ test('keeps invalid input recoverable and supports the no-logo flow', async ({
 }) => {
   await page.goto('/');
 
+  await page.locator('#import-config').setInputFiles({
+    name: 'newer.iconkit.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 2,
+        source: { kind: 'file', path: 'logo.svg', format: 'svg' },
+        canvas: {
+          padding: 0.12,
+          background: { type: 'transparent' },
+          shape: { type: 'square' },
+        },
+        targets: ['web-favicon'],
+      }),
+    ),
+  });
+  await expect(page.locator('#status')).toHaveText(
+    'Config version 2 is newer than the supported version 1.',
+  );
+  await expect(page.locator('#status')).toHaveClass(/error/);
+
   await page
     .locator('#source')
     .setInputFiles(resolve('fixtures/svg/malformed.svg'));

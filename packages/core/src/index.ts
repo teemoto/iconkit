@@ -176,7 +176,12 @@ export type {
 } from './generated-file-manifest.js';
 export { createZipBundle } from './zip-bundle.js';
 export type { ZipBundle } from './zip-bundle.js';
-export { validateConfig, PRESET_IDS } from './config.js';
+export {
+  validateConfig,
+  CURRENT_CONFIG_VERSION,
+  PRESET_IDS,
+} from './config.js';
+export { migrateConfig } from './config-migration.js';
 export {
   generateBundle,
   generatePreset,

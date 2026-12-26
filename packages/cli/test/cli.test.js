@@ -82,6 +82,15 @@ describe('CLI', () => {
     expect(run('init', '--out', path).status).toBe(0);
     expect(run('init', '--out', path).status).toBe(1);
     expect(run('validate', '--config', path).status).toBe(0);
+    const newer = JSON.parse(readFileSync(path, 'utf8'));
+    newer.version = 2;
+    writeFileSync(path, JSON.stringify(newer));
+    const unsupported = run('validate', '--config', path, '--json');
+    expect(unsupported.status).toBe(1);
+    expect(JSON.parse(unsupported.stdout).diagnostics[0]).toMatchObject({
+      code: 'CONFIG_VERSION_NEWER',
+      path: ['version'],
+    });
     expect(
       execFileSync(process.execPath, [cli, '--version'], {
         encoding: 'utf8',

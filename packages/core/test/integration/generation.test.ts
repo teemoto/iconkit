@@ -3,12 +3,16 @@ import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import {
+  CURRENT_CONFIG_VERSION,
   decodePng,
   generateBundle,
   initializePngDecoder,
   initializeSvgRasterizer,
   inspectPng,
+  listPresets,
+  migrateConfig,
   renderAsset,
+  serializeConfig,
   validateConfig,
   type IconKitConfig,
 } from '../../src/index.js';
@@ -67,6 +71,46 @@ describe('config validation', () => {
     const result = validateConfig(base);
     expect(result.value).toEqual(base);
     expect(result.value).not.toBe(base);
+  });
+  it('keeps current configs byte-stable at the migration boundary', () => {
+    const result = migrateConfig(base);
+    expect(result.valid).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.value).not.toBe(base);
+    expect(serializeConfig(result.value!)).toEqual(serializeConfig(base));
+  });
+  it.each([
+    [0, 'CONFIG_MIGRATION_UNAVAILABLE'],
+    [2, 'CONFIG_VERSION_NEWER'],
+  ])('rejects config version %i with %s', (version, code) => {
+    const result = migrateConfig({ ...base, version });
+    expect(result.valid).toBe(false);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code,
+        path: ['version'],
+        details: { receivedVersion: version, currentVersion: 1 },
+      }),
+    ]);
+  });
+  it('keeps config and preset contracts explicitly versioned', () => {
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          '../../../../schemas/iconkit.config.schema.json',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+    expect(schema.properties.version.const).toBe(CURRENT_CONFIG_VERSION);
+    expect(listPresets().map(({ id, version }) => [id, version])).toEqual([
+      ['web-favicon', 1],
+      ['pwa', 1],
+      ['ios-app-icon', 1],
+      ['chrome-extension', 1],
+      ['android-app-icon', 1],
+    ]);
   });
 });
 describe('complete bundle generation', () => {

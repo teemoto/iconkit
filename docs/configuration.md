@@ -60,3 +60,19 @@ the applicable third-party notice.
 
 The JSON Schema is at
 [`schemas/iconkit.config.schema.json`](../schemas/iconkit.config.schema.json).
+
+## Compatibility and migration
+
+Config version 1 is the current and earliest schema. The CLI and web importer
+pass saved JSON through the core `migrateConfig()` boundary before generation.
+Version-1 input is strictly validated and its canonical serialization is not
+changed. A config from a newer IconKit release is rejected with
+`CONFIG_VERSION_NEWER`; an older version without a registered sequential
+migration is rejected with `CONFIG_MIGRATION_UNAVAILABLE`.
+
+Before a future schema version becomes current, it must include a deterministic
+migrator from the immediately preceding version, preservation tests for
+unchanged behavior, and updated schema and configuration documentation. Preset
+output changes follow the same rule: breaking filename, dimension, format, or
+semantic changes require a new preset version rather than silently changing a
+version-1 contract.

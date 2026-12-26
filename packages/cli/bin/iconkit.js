@@ -6,8 +6,8 @@ import {
   generateBundle,
   hashBytes,
   listPresets,
+  migrateConfig,
   serializeConfig,
-  validateConfig,
 } from '@icon-kit/core';
 import { initializeNode } from '@icon-kit/core/node';
 import { writeOutput } from './write-output.js';
@@ -151,7 +151,7 @@ async function main() {
         ...config,
         targets: values.preset.split(',').map((id) => id.trim()),
       };
-    const validation = validateConfig(config);
+    const validation = migrateConfig(config);
     if (!validation.valid) {
       if (values.json) console.log(JSON.stringify(validation));
       else
