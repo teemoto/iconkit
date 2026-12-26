@@ -1,9 +1,7 @@
 import type { Diagnostic, ValidationResult } from './index.js';
 import { inspectSvg } from './svg.js';
-import {
-  LUCIDE_CATALOG,
-  LUCIDE_CATALOG_VERSION,
-} from './data/lucide-catalog.js';
+import { LUCIDE_CATALOG } from './data/lucide-catalog.js';
+import { LUCIDE_CATALOG_VERSION, LUCIDE_NOTICE } from './catalog-metadata.js';
 
 const CATALOG_ID = /^lucide:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -129,9 +127,7 @@ const catalog = LUCIDE_CATALOG.map((record) => {
 });
 const byId = new Map(catalog.map((icon) => [icon.id, icon]));
 
-export { LUCIDE_CATALOG_VERSION };
-
-export const LUCIDE_NOTICE = `Lucide Icons ${LUCIDE_CATALOG_VERSION}\nCopyright (c) 2026 Lucide Icons and Contributors\nLicensed under the ISC License. https://github.com/lucide-icons/lucide\n`;
+export { LUCIDE_CATALOG_VERSION, LUCIDE_NOTICE };
 
 /** Returns the pinned, curated catalog in stable title order. */
 export function listCatalogIcons(): readonly CatalogIconSummary[] {

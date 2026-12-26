@@ -38,6 +38,10 @@ const cliFiles = list(cli);
 for (const path of [
   'package/dist/index.js',
   'package/dist/index.d.ts',
+  'package/dist/browser.js',
+  'package/dist/browser.d.ts',
+  'package/dist/catalog.js',
+  'package/dist/catalog.d.ts',
   'package/dist/wasm/resvg.wasm',
   'package/dist/wasm/png.wasm',
   'package/node.js',

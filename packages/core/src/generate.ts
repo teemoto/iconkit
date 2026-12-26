@@ -23,11 +23,7 @@ import {
   createGeneratedFileManifest,
   serializeGeneratedFileManifest,
 } from './generated-file-manifest.js';
-import {
-  getCatalogIcon,
-  LUCIDE_CATALOG_VERSION,
-  LUCIDE_NOTICE,
-} from './catalog.js';
+import { LUCIDE_CATALOG_VERSION, LUCIDE_NOTICE } from './catalog-metadata.js';
 import { serializeIosAppIconContents } from './ios-app-icon-preset.js';
 import {
   addPngSrgbChunk,
@@ -137,6 +133,7 @@ async function prepare(
         'This config references a different Lucide catalog version.',
         `Use catalog version ${LUCIDE_CATALOG_VERSION} or migrate the config.`,
       );
+    const { getCatalogIcon } = await import('./catalog.js');
     const icon = getCatalogIcon(config.source.id);
     if (!icon)
       return failure(

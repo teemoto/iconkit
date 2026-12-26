@@ -18,6 +18,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js"
+    },
     "./node": "./node.js",
     "./wasm/*": "./dist/wasm/*"
   },
@@ -30,7 +38,7 @@
     "node.js"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean && node scripts/copy-wasm.js",
+    "build": "tsup src/index.ts src/browser.ts src/catalog.ts --format esm --dts --clean --splitting && node scripts/copy-wasm.js",
     "typecheck": "tsc --noEmit --project tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },

@@ -54,6 +54,16 @@ median above 20 seconds is release-blocking under the same review exception.
 This ceiling profile intentionally exercises the most expensive accepted
 input and is tracked separately from the common SVG workflow.
 
+## Browser Bundle Budget
+
+The curated icon catalog is a lazy JavaScript chunk and is not referenced by
+the initial HTML. The December 26 production build emits a 163.91 kB initial
+entry and an 89.70 kB catalog chunk before compression. The initial entry must
+remain at or below 190 KiB. `corepack pnpm run verify:web-bundle` checks the
+budget and proves that a known catalog record exists only in one deferred
+chunk. File-logo generation uses the lightweight browser entry; catalog-icon
+generation loads the same deferred catalog on demand.
+
 These are regression thresholds, not cross-machine performance promises.
 Results from CI or different hardware should be compared with a baseline taken
 on that same environment. User-perceived export timing remains part of the

@@ -1,13 +1,11 @@
 import './style.css';
 import {
   generateBundle,
-  getCatalogIcon,
   hashBytes,
   initializePngDecoder,
   initializeSvgRasterizer,
   inspectPng,
   inspectSvg,
-  listCatalogIcons,
   listPresets,
   LUCIDE_CATALOG_VERSION,
   serializeConfig,
@@ -18,7 +16,8 @@ import {
   type IconKitConfig,
   type PresetId,
   type SourceFormat,
-} from '@icon-kit/core';
+} from '@icon-kit/core/browser';
+import type { CatalogIcon, CatalogIconSummary } from '@icon-kit/core/catalog';
 import resvgUrl from '@icon-kit/core/wasm/resvg.wasm?url';
 import pngUrl from '@icon-kit/core/wasm/png.wasm?url';
 
@@ -107,9 +106,40 @@ for (const preset of listPresets()) {
   presetContainer.append(label);
 }
 
-const catalog = listCatalogIcons();
+let catalog: readonly CatalogIconSummary[] = [];
+let catalogById: ReadonlyMap<string, CatalogIcon> = new Map();
+let catalogLoad: Promise<void> | undefined;
+
+function loadCatalog(): Promise<void> {
+  if (catalogLoad) return catalogLoad;
+  catalogGrid.setAttribute('aria-busy', 'true');
+  catalogLoad = import('@icon-kit/core/catalog')
+    .then((module) => {
+      catalog = module.listCatalogIcons();
+      catalogById = new Map(
+        catalog.flatMap((summary) => {
+          const icon = module.getCatalogIcon(summary.id);
+          return icon ? [[summary.id, icon] as const] : [];
+        }),
+      );
+      catalogGrid.setAttribute('aria-busy', 'false');
+      renderCatalog(catalogSearch.value);
+      if (catalogId) showCatalogMeta(catalogId);
+    })
+    .catch((error: unknown) => {
+      catalogLoad = undefined;
+      catalogGrid.setAttribute('aria-busy', 'false');
+      status.textContent =
+        error instanceof Error
+          ? error.message
+          : 'The icon library could not be loaded.';
+      status.classList.add('error');
+    });
+  return catalogLoad;
+}
+
 function showCatalogMeta(id: string): void {
-  const icon = getCatalogIcon(id);
+  const icon = catalogById.get(id);
   const container = element<HTMLElement>('source-meta');
   if (!icon) {
     container.textContent = id;
@@ -209,7 +239,6 @@ function renderCatalog(query = '', restoreFocus = false): void {
   if (restoreFocus)
     catalogGrid.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
 }
-renderCatalog();
 
 function selectedPresets(): PresetId[] {
   return Array.from(
@@ -585,9 +614,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   button.addEventListener('click', () =>
     setAndroidMask(button.dataset.androidMask ?? 'squircle'),
   );
-catalogSearch.addEventListener('input', () =>
-  renderCatalog(catalogSearch.value),
-);
+catalogSearch.addEventListener('focus', () => void loadCatalog());
+catalogSearch.addEventListener('input', () => {
+  if (catalog.length) renderCatalog(catalogSearch.value);
+  else void loadCatalog();
+});
 presetContainer.addEventListener('change', () => void update());
 sourceInput.addEventListener('change', () => {
   if (sourceInput.files?.[0]) void acceptFile(sourceInput.files[0]);
@@ -679,3 +710,9 @@ downloadConfig.addEventListener('click', async () => {
 
 syncControls();
 void update();
+const idleWindow = window as Window & {
+  requestIdleCallback?: (callback: () => void) => number;
+};
+if (idleWindow.requestIdleCallback)
+  idleWindow.requestIdleCallback(() => void loadCatalog());
+else window.setTimeout(() => void loadCatalog(), 0);
