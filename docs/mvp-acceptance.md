@@ -33,6 +33,7 @@ keeps release blockers separate from later roadmap work.
 | Supported-browser and responsive behavior | Passed      | Cross-browser manual pass plus automated Chromium critical-flow smoke tests       |
 | Accessibility and keyboard operation      | Passed      | Labels, live status, keyboard catalog flow, focus states, and zero Axe violations |
 | Deterministic generation                  | Passed      | Repeated output hashes and byte-identical ZIP reproduction                        |
+| Versioned configuration compatibility     | Passed      | Schema/preset synchronization and migration-boundary tests protect saved configs  |
 | Safe untrusted input handling             | Passed      | SVG allowlist, PNG limits, path checks, dependency audit                          |
 | Performance baseline                      | Passed      | Separate three-preset and complete-MVP baselines have an approved threshold       |
 | Open-source adoption documentation        | Passed      | npm install, CLI, UI, self-hosting, privacy, and troubleshooting are documented   |
@@ -46,21 +47,27 @@ keeps release blockers separate from later roadmap work.
       Use [`usability-session-template.md`](usability-session-template.md) for
       a consistent, minimally led protocol. The stable release workflow checks
       the three machine-readable records with `verify:usability`.
-- [x] Automated browser smoke tests pass locally and in GitHub Actions CI run
-      41 at commit `a96a9ce`.
+- [x] Four automated browser smoke flows pass locally and in GitHub Actions
+      [CI run 55](https://github.com/teemoto/iconkit/actions/runs/52023453347)
+      at commit `43fad7c`.
 - [x] Performance baseline and allowed regression threshold are documented.
 - [x] Current platform-contract review is dated and cites primary sources.
 - [x] npm installation, CLI quickstart, web UI, self-hosting, privacy, and
       troubleshooting documentation are complete. CI verifies that the public
       guides remain present, non-empty, discoverable from the README, and free
       of broken local links.
+- [x] Config schema, preset versions, and the migration boundary are
+      synchronized and covered by automated compatibility tests.
 - [ ] Full local and CI quality gates pass from the stable release candidate.
-- [ ] Core and CLI package contents and matching dependency versions pass.
+      Current `main` passes; repeat the gates after selecting the candidate.
+- [ ] Core and CLI package contents and matching dependency versions pass for
+      the stable candidate. Current alpha package smoke tests pass.
 - [ ] Stable packages install from the public registry in clean consumers.
 - [x] The release workflow binds reviewed tarballs to the selected commit,
       version, npm dist-tag, byte sizes, and SHA-256 hashes before publication.
 - [x] Generated web and Android consumer artifacts pass their integration
-      checks in GitHub Actions CI run 41.
+      checks in GitHub Actions
+      [CI run 55](https://github.com/teemoto/iconkit/actions/runs/52023453347).
 - [ ] Release notes, provenance, Git tag, npm dist-tags, and GitHub release agree.
       Run `corepack pnpm run verify:release -- <version>` after publication to
       verify the public registry, tag, provenance, and GitHub release evidence.

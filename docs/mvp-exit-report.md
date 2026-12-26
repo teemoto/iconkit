@@ -1,8 +1,8 @@
 # IconKit MVP Exit Report
 
-Date: December 24, 2026
+Date: December 26, 2026
 
-Reviewed through commit: `2f9b922980cd2d0869b45e49967cc65f673deba7`
+Reviewed through commit: `43fad7c3b82440399ae8744e015d0eb8787e9886`
 
 Decision: **Conditional; do not publish a stable release yet.**
 
@@ -19,21 +19,29 @@ exercise.
 | Functional scope            | Passed      | SVG/PNG and catalog inputs, composition, five presets, previews, ZIP/config export, and CLI reproduction are implemented and tested.   |
 | Safety and privacy          | Passed      | Untrusted-input tests, dependency audit, local-first processing, and privacy documentation are complete.                               |
 | Determinism and performance | Passed      | Repeated output checks pass; the complete-MVP median is about 200 ms against a 500 ms release blocker.                                 |
-| Browser workflow            | Passed      | Two critical Chromium flows pass locally and in CI; prior manual validation covers supported browsers and responsive layouts.          |
+| Browser workflow            | Passed      | Four Chromium flows pass locally and in CI; prior manual validation covers supported browsers and responsive layouts.                  |
 | Android consumer            | Passed      | CI installs the stable Android SDK and compiles generated resources through the minimal Gradle consumer.                               |
+| Config compatibility        | Passed      | Version-1 schema/preset synchronization and migration tests protect saved configs across core, CLI, and web entry points.              |
 | Adoption documentation      | Passed      | Install, CLI, UI, self-hosting, privacy, troubleshooting, preset, and release documentation are present.                               |
 | First-time usability        | Open        | Three outside-developer sessions and under-five-minute results have not been recorded.                                                 |
 | Stable publication          | Conditional | The alpha is reproducible, but a stable candidate has not been versioned, dry-run, published, or verified in clean registry consumers. |
 
 ## Technical Evidence
 
-- [CI run 45](https://github.com/teemoto/iconkit/actions/runs/51699956051)
+- [CI run 55](https://github.com/teemoto/iconkit/actions/runs/52023453347)
   passed quality checks, browser smoke tests, and Android consumer compilation
   at the reviewed commit.
-- The quality job passed linting, type checking, 102 unit/integration tests,
+- The quality job passed linting, type checking, 112 unit/integration tests,
   builds, package-content checks, and formatting.
-- The browser job passed the sample-to-download workflow and invalid-input,
-  catalog, clear, and recovery workflow in a clean GitHub runner.
+- The browser job passed accessibility, sample/export/download, invalid-input
+  and catalog recovery, config compatibility, and single-preset preview checks
+  in a clean GitHub runner.
+- The versioned config migration boundary is used by the core API, CLI, and web
+  importer. Current version-1 configs remain byte-stable while older or future
+  versions receive explicit compatibility diagnostics.
+- The complete-MVP generation baseline remains about 200 ms against a 500 ms
+  threshold; the maximum-size raster profile completes in about 8.2 seconds
+  against its 12-second threshold.
 - The Android job provisioned Platform 36 and Build Tools 36.0.0, generated the
   adaptive-icon resources, and passed `:app:processDebugResources`.
 - The current alpha packages and GitHub prerelease were previously published
