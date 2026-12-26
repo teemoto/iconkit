@@ -10,11 +10,11 @@ import {
   listCatalogIcons,
   listPresets,
   LUCIDE_CATALOG_VERSION,
-  renderAsset,
   serializeConfig,
   validateConfig,
   type Diagnostic,
   type GeneratedBundle,
+  type GeneratedFile,
   type IconKitConfig,
   type PresetId,
   type SourceFormat,
@@ -63,6 +63,28 @@ let latestBundle: GeneratedBundle | undefined;
 let generation = 0;
 let androidMask = 'squircle';
 let catalogFocusId: string | undefined;
+
+function previewFile(
+  files: readonly GeneratedFile[],
+  minimumSize: number,
+): GeneratedFile | undefined {
+  const pngs = files
+    .filter(
+      (item) =>
+        item.format === 'png' &&
+        item.dimensions.length === 1 &&
+        item.dimensions[0]!.width === item.dimensions[0]!.height,
+    )
+    .sort(
+      (left, right) =>
+        left.dimensions[0]!.width - right.dimensions[0]!.width ||
+        left.path.localeCompare(right.path),
+    );
+  return (
+    pngs.find((item) => item.dimensions[0]!.width >= minimumSize) ?? pngs.at(-1)
+  );
+}
+
 const ready = Promise.all([
   fetch(resvgUrl)
     .then((response) => response.arrayBuffer())
@@ -425,41 +447,31 @@ async function update(): Promise<void> {
         }
       : undefined;
     const config = currentConfig(format);
-    const [bundleResult, heroResult, tabResult] = await Promise.all([
-      generateBundle({
-        config,
-        ...(source ? { source } : {}),
-        includeZip: true,
-      }),
-      renderAsset({
-        config,
-        ...(source ? { source } : {}),
-        width: 512,
-        height: 512,
-      }),
-      renderAsset({
-        config,
-        ...(source ? { source } : {}),
-        width: 16,
-        height: 16,
-      }),
-    ]);
+    const bundleResult = await generateBundle({
+      config,
+      ...(source ? { source } : {}),
+      includeZip: true,
+    });
     if (run !== generation) return;
-    if (!bundleResult.value || !heroResult.value || !tabResult.value) {
-      const items = [
-        ...bundleResult.diagnostics,
-        ...heroResult.diagnostics,
-        ...tabResult.diagnostics,
-      ];
+    if (!bundleResult.value) {
+      const items = bundleResult.diagnostics;
       showDiagnostics(items);
       status.textContent = items[0]?.message ?? 'Generation failed.';
       status.classList.add('error');
       return;
     }
+    const hero = previewFile(bundleResult.value.files, 512);
+    const tab = previewFile(bundleResult.value.files, 16);
+    if (!hero || !tab) {
+      status.textContent =
+        'The selected presets did not produce a PNG preview.';
+      status.classList.add('error');
+      return;
+    }
     latestBundle = bundleResult.value;
     revokeUrls();
-    heroImage.src = makeUrl(heroResult.value.bytes, 'image/png');
-    tabImage.src = makeUrl(tabResult.value.bytes, 'image/png');
+    heroImage.src = makeUrl(hero.bytes, 'image/png');
+    tabImage.src = makeUrl(tab.bytes, 'image/png');
     const home =
       bundleResult.value.files.find(
         (item) => item.path === 'ios/AppIcon.appiconset/AppIcon-180.png',
@@ -472,12 +484,12 @@ async function update(): Promise<void> {
           item.path ===
           'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
       ) ??
-      heroResult.value;
+      hero;
     homeImage.src = makeUrl(home.bytes, 'image/png');
     const extension =
       bundleResult.value.files.find(
         (item) => item.path === 'chrome-extension/icons/icon-16.png',
-      ) ?? tabResult.value;
+      ) ?? tab;
     extensionImage.src = makeUrl(extension.bytes, 'image/png');
     for (const image of [heroImage, tabImage, homeImage, extensionImage])
       image.hidden = false;

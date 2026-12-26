@@ -113,3 +113,25 @@ test('keeps invalid input recoverable and supports the no-logo flow', async ({
     'Choose a source or try the sample to begin.',
   );
 });
+
+test('reuses selected preset outputs for every preview', async ({ page }) => {
+  await page.goto('/');
+
+  for (const preset of [
+    'web-favicon',
+    'pwa',
+    'android-app-icon',
+    'chrome-extension',
+  ]) {
+    await page.locator(`#presets input[value="${preset}"]`).uncheck();
+  }
+  await page.getByRole('button', { name: 'Try the sample' }).click();
+
+  await expect(page.locator('#status')).toHaveText('Your asset kit is ready.');
+  await expect(page.locator('#file-count')).toHaveText('18 files');
+  await expect(page.locator('#hero-image')).toBeVisible();
+  await expect(page.locator('#tab-image')).toBeVisible();
+  await expect(page.locator('#home-image')).toBeVisible();
+  await expect(page.locator('#extension-image')).toBeVisible();
+  await expect(page.locator('#android-preview')).toBeHidden();
+});

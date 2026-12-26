@@ -11,6 +11,13 @@ The benchmark initializes the PNG and SVG WebAssembly modules once, performs
 one unmeasured warm-up generation per scenario, and reports the median of five
 measured runs. Both scenarios include deterministic ZIP creation.
 
+The browser editor also performs one bundle generation per change. Its hero,
+tab, home-screen, and extension previews reuse PNG files from that bundle,
+rather than decoding and composing the source again for separate preview-only
+renders. When a preset does not contain the preferred preview size, the editor
+uses its smallest square PNG at or above that size, or the largest available
+square PNG as a fallback.
+
 ## Accepted Baseline
 
 The baseline was refreshed on December 24, 2026 using Node.js `24.11.1` and
