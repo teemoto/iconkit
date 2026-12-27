@@ -1,8 +1,11 @@
 /** Lightweight browser entry. The curated icon catalog is a separate lazy entry. */
 export type {
+  CompatibleIconKitConfig,
+  CompositionLayer,
   Diagnostic,
   GeneratedFile,
   IconKitConfig,
+  LegacyIconKitConfigV1,
   PresetId,
   SourceFormat,
 } from './index.js';

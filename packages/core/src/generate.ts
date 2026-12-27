@@ -1,6 +1,7 @@
 import registry from '../../../presets/initial.json' with { type: 'json' };
 import type {
   Canvas,
+  CompatibleIconKitConfig,
   Diagnostic,
   GeneratedFile,
   IconKitConfig,
@@ -44,7 +45,7 @@ export interface SourceAsset {
   readonly name?: string;
 }
 export interface GenerateBundleRequest {
-  readonly config: IconKitConfig;
+  readonly config: CompatibleIconKitConfig;
   readonly source?: SourceAsset;
   readonly includeZip?: boolean;
 }

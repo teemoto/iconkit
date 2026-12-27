@@ -5,13 +5,13 @@
   "description": "Portable, versioned IconKit composition and preset request. Filesystem output behavior is intentionally excluded.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "source", "canvas", "targets"],
+  "required": ["version", "source", "canvas", "layers", "targets"],
   "properties": {
     "$schema": {
       "const": "https://iconkit.dev/schemas/iconkit.config.schema.json"
     },
     "version": {
-      "const": 1,
+      "const": 2,
       "description": "The IconKit configuration schema version."
     },
     "source": {
@@ -19,6 +19,14 @@
     },
     "canvas": {
       "$ref": "#/$defs/canvas"
+    },
+    "layers": {
+      "type": "array",
+      "description": "Ordered, versioned composition layers. Config version 2 preserves the MVP renderer through one identity mark layer.",
+      "prefixItems": [{ "$ref": "#/$defs/markLayer" }],
+      "items": false,
+      "minItems": 1,
+      "maxItems": 1
     },
     "targets": {
       "type": "array",
@@ -42,6 +50,16 @@
     }
   },
   "$defs": {
+    "markLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type"],
+      "properties": {
+        "version": { "const": 1 },
+        "id": { "const": "mark" },
+        "type": { "const": "mark" }
+      }
+    },
     "color": {
       "type": "string",
       "pattern": "^#[A-Fa-f0-9]{6}$",

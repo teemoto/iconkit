@@ -8,8 +8,9 @@ const svgBytes = new Uint8Array(
   await readFile(new URL('../fixtures/svg/simple.svg', import.meta.url)),
 );
 const baseConfig = {
-  version: 1,
+  version: 2,
   source: { kind: 'file', path: 'simple.svg', format: 'svg' },
+  layers: [{ version: 1, id: 'mark', type: 'mark' }],
   canvas: {
     padding: 0.12,
     background: { type: 'transparent' },

@@ -4,8 +4,16 @@ import { CURRENT_CONFIG_VERSION, validateConfig } from './config.js';
 type ConfigObject = Readonly<Record<string, unknown>>;
 type ConfigMigrator = (input: ConfigObject) => ConfigObject;
 
-/* Add one sequential migrator here before increasing CURRENT_CONFIG_VERSION. */
-const migrations = new Map<number, ConfigMigrator>();
+const migrations = new Map<number, ConfigMigrator>([
+  [
+    1,
+    (input) => ({
+      ...input,
+      version: 2,
+      layers: [{ version: 1, id: 'mark', type: 'mark' }],
+    }),
+  ],
+]);
 
 function failure(
   code: string,
@@ -26,8 +34,8 @@ function failure(
 
 /**
  * Migrates saved config JSON through every sequential schema version, then
- * applies strict current-version validation. Version 1 has no predecessor, so
- * the migration registry remains empty until a version 2 schema is introduced.
+ * applies strict current-version validation. Version 1 gains the explicit
+ * identity mark layer used by version 2; its rendering inputs are unchanged.
  */
 export function migrateConfig(input: unknown): ValidationResult<IconKitConfig> {
   if (!input || typeof input !== 'object' || Array.isArray(input))

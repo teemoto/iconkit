@@ -130,7 +130,7 @@ async function main() {
     let config = values.config
       ? JSON.parse(await readFile(resolve(values.config), 'utf8'))
       : {
-          version: 1,
+          version: 2,
           source: {
             kind: 'file',
             path: basename(values.source ?? 'logo.svg'),
@@ -143,6 +143,7 @@ async function main() {
             background: { type: 'transparent' },
             shape: { type: 'square' },
           },
+          layers: [{ version: 1, id: 'mark', type: 'mark' }],
           targets: listPresets().map((preset) => preset.id),
           vectorOutput: 'when-vector-safe',
         };

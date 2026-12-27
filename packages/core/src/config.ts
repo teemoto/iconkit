@@ -7,7 +7,7 @@ export const PRESET_IDS = [
   'android-app-icon',
   'chrome-extension',
 ] as const;
-export const CURRENT_CONFIG_VERSION = 1 as const;
+export const CURRENT_CONFIG_VERSION = 2 as const;
 
 function hasControlCharacter(value: string): boolean {
   return Array.from(value).some((character) => character.charCodeAt(0) < 32);
@@ -18,17 +18,17 @@ export function validateConfig(
   input: unknown,
 ): ValidationResult<IconKitConfig> {
   const diagnostics: Diagnostic[] = [];
-  const fail = (path: string[], message: string) =>
+  const fail = (path: (string | number)[], message: string) =>
     diagnostics.push({
       severity: 'error',
       code: 'CONFIG_INVALID',
       path,
       message,
-      suggestion: 'Use the version-1 config reference and correct this field.',
+      suggestion: `Use the version-${CURRENT_CONFIG_VERSION} config reference and correct this field.`,
     });
   const object = (
     value: unknown,
-    path: string[],
+    path: (string | number)[],
     allowed: string[],
   ): Record<string, unknown> => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -40,15 +40,15 @@ export function validateConfig(
       if (!allowed.includes(key)) fail([...path, key], 'Unknown property.');
     return result;
   };
-  const text = (value: unknown, path: string[]) => {
+  const text = (value: unknown, path: (string | number)[]) => {
     if (typeof value !== 'string' || !value.trim())
       fail(path, 'Expected a non-empty string.');
   };
-  const color = (value: unknown, path: string[]) => {
+  const color = (value: unknown, path: (string | number)[]) => {
     if (typeof value !== 'string' || !/^#[a-f\d]{6}$/i.test(value))
       fail(path, 'Expected an opaque #RRGGBB color.');
   };
-  const range = (value: unknown, path: string[], max: number) => {
+  const range = (value: unknown, path: (string | number)[], max: number) => {
     if (
       typeof value !== 'number' ||
       !Number.isFinite(value) ||
@@ -60,7 +60,15 @@ export function validateConfig(
   const config = object(
     input,
     [],
-    ['$schema', 'version', 'source', 'canvas', 'targets', 'vectorOutput'],
+    [
+      '$schema',
+      'version',
+      'source',
+      'canvas',
+      'layers',
+      'targets',
+      'vectorOutput',
+    ],
   );
   if (config.version !== CURRENT_CONFIG_VERSION)
     fail(
@@ -154,6 +162,21 @@ export function validateConfig(
     range(shape.cornerRadius, ['canvas', 'shape', 'cornerRadius'], 0.5);
   else if (shape.type !== 'square' && shape.type !== 'circle')
     fail(['canvas', 'shape', 'type'], 'Unknown shape.');
+  if (!Array.isArray(config.layers) || config.layers.length !== 1) {
+    fail(['layers'], 'Version 2 requires exactly one mark layer.');
+  } else {
+    const layer = object(
+      config.layers[0],
+      ['layers', 0],
+      ['version', 'id', 'type'],
+    );
+    if (layer.version !== 1)
+      fail(['layers', 0, 'version'], 'Only mark layer version 1 is supported.');
+    if (layer.id !== 'mark')
+      fail(['layers', 0, 'id'], 'Expected the identity mark layer ID.');
+    if (layer.type !== 'mark')
+      fail(['layers', 0, 'type'], 'Expected a mark layer.');
+  }
   if (
     !Array.isArray(config.targets) ||
     !config.targets.length ||

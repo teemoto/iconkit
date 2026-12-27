@@ -1,11 +1,12 @@
 {
   "$schema": "https://iconkit.dev/schemas/iconkit.config.schema.json",
-  "version": 1,
+  "version": 2,
   "source": {
     "kind": "file",
     "path": "brand/logo.svg",
     "format": "svg"
   },
+  "layers": [{ "version": 1, "id": "mark", "type": "mark" }],
   "canvas": {
     "padding": 0.12,
     "background": {

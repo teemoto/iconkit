@@ -83,7 +83,7 @@ describe('CLI', () => {
     expect(run('init', '--out', path).status).toBe(1);
     expect(run('validate', '--config', path).status).toBe(0);
     const newer = JSON.parse(readFileSync(path, 'utf8'));
-    newer.version = 2;
+    newer.version = 3;
     writeFileSync(path, JSON.stringify(newer));
     const unsupported = run('validate', '--config', path, '--json');
     expect(unsupported.status).toBe(1);

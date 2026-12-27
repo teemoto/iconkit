@@ -2,6 +2,13 @@
 
 Notable changes to the public IconKit packages are recorded here.
 
+## Unreleased
+
+### Changed
+
+- Config version 2 adds an explicit version-1 identity mark layer. Existing
+  version-1 configs migrate automatically and retain pixel-identical output.
+
 ## 0.1.0-alpha.1 — 2026-10-26
 
 This release validates tokenless npm publishing for both public packages.

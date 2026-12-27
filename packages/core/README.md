@@ -37,10 +37,12 @@ and preset version. ZIP timestamps and entry ordering are fixed for
 reproducibility.
 
 Adapters should pass saved JSON through `migrateConfig` before generation.
-Current version-1 configs are cloned and validated without changing their
-canonical serialization. A future schema version must add a sequential core
-migrator before the current version is increased; newer unknown versions and
-historical versions without a migration fail with version-specific diagnostics.
+Current version-2 configs are cloned and validated without changing their
+canonical serialization. Version-1 configs migrate to the explicit identity
+mark layer with pixel-identical output. A future schema version must add a
+sequential core migrator before the current version is increased; newer unknown
+versions and historical versions without a migration fail with version-specific
+diagnostics.
 
 The bundled catalog contains 170 curated Lucide 1.50.0 icons. Catalog configs
 resolve without network access and include `THIRD_PARTY_NOTICES.txt` in the

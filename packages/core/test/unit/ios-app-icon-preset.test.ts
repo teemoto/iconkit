@@ -13,8 +13,9 @@ const source = new TextEncoder().encode(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><circle cx=".5" cy=".5" r=".4" fill="#2563EB"/></svg>',
 );
 const config: IconKitConfig = {
-  version: 1,
+  version: 2,
   source: { kind: 'file', path: 'logo.svg', format: 'svg' },
+  layers: [{ version: 1, id: 'mark', type: 'mark' }],
   canvas: {
     padding: 0.1,
     background: { type: 'transparent' },

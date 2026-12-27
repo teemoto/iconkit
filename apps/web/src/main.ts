@@ -304,7 +304,7 @@ function canvasConfig(): IconKitConfig['canvas'] {
 function currentConfig(format: SourceFormat = 'svg'): IconKitConfig {
   if (catalogId)
     return {
-      version: 1,
+      version: 2,
       source: {
         kind: 'catalog-icon',
         catalog: 'lucide',
@@ -312,6 +312,7 @@ function currentConfig(format: SourceFormat = 'svg'): IconKitConfig {
         id: catalogId,
       },
       canvas: canvasConfig(),
+      layers: [{ version: 1, id: 'mark', type: 'mark' }],
       targets: selectedPresets(),
       vectorOutput: 'when-vector-safe',
     };
@@ -322,7 +323,7 @@ function currentConfig(format: SourceFormat = 'svg'): IconKitConfig {
       ? { sha256: loadedConfig.source.sha256 }
       : {};
   return {
-    version: 1,
+    version: 2,
     source: {
       kind: 'file',
       path: `source/input.${format}`,
@@ -330,6 +331,7 @@ function currentConfig(format: SourceFormat = 'svg'): IconKitConfig {
       ...savedHash,
     },
     canvas: canvasConfig(),
+    layers: [{ version: 1, id: 'mark', type: 'mark' }],
     targets: selectedPresets(),
     vectorOutput: 'when-vector-safe',
   };

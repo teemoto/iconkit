@@ -1,12 +1,13 @@
 {
   "$schema": "https://iconkit.dev/schemas/iconkit.config.schema.json",
-  "version": 1,
+  "version": 2,
   "source": {
     "kind": "catalog-icon",
     "catalog": "lucide",
     "catalogVersion": "1.50.0",
     "id": "lucide:camera"
   },
+  "layers": [{ "version": 1, "id": "mark", "type": "mark" }],
   "canvas": {
     "padding": 0.16,
     "background": {

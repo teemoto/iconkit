@@ -15,16 +15,18 @@ import {
   serializeConfig,
   validateConfig,
   type IconKitConfig,
+  type LegacyIconKitConfigV1,
 } from '../../src/index.js';
 const require = createRequire(import.meta.url);
 const base: IconKitConfig = {
-  version: 1,
+  version: 2,
   source: { kind: 'file', path: 'logo.svg', format: 'svg' },
   canvas: {
     padding: 0.12,
     background: { type: 'transparent' },
     shape: { type: 'square' },
   },
+  layers: [{ version: 1, id: 'mark', type: 'mark' }],
   targets: [
     'web-favicon',
     'pwa',
@@ -32,6 +34,12 @@ const base: IconKitConfig = {
     'android-app-icon',
     'chrome-extension',
   ],
+};
+const legacyBase: LegacyIconKitConfigV1 = {
+  version: 1,
+  source: base.source,
+  canvas: base.canvas,
+  targets: base.targets,
 };
 const svg = new TextEncoder().encode(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" fill="#ff0000"><rect width="20" height="10"/></svg>',
@@ -55,7 +63,9 @@ describe('config validation', () => {
     null,
     [],
     {},
-    { ...base, version: 2 },
+    { ...base, version: 3 },
+    { ...base, layers: [] },
+    { ...base, layers: [{ version: 2, id: 'mark', type: 'mark' }] },
     { ...base, targets: ['pwa', 'pwa'] },
     { ...base, extra: true },
     { ...base, source: { ...base.source, path: '../logo.svg' } },
@@ -79,9 +89,20 @@ describe('config validation', () => {
     expect(result.value).not.toBe(base);
     expect(serializeConfig(result.value!)).toEqual(serializeConfig(base));
   });
+  it('migrates version 1 to an identity mark layer', () => {
+    const result = migrateConfig(legacyBase);
+    expect(result.valid).toBe(true);
+    expect(result.value).toEqual(base);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'CONFIG_MIGRATED',
+        details: { sourceVersion: 1, currentVersion: 2 },
+      }),
+    ]);
+  });
   it.each([
     [0, 'CONFIG_MIGRATION_UNAVAILABLE'],
-    [2, 'CONFIG_VERSION_NEWER'],
+    [3, 'CONFIG_VERSION_NEWER'],
   ])('rejects config version %i with %s', (version, code) => {
     const result = migrateConfig({ ...base, version });
     expect(result.valid).toBe(false);
@@ -89,9 +110,27 @@ describe('config validation', () => {
       expect.objectContaining({
         code,
         path: ['version'],
-        details: { receivedVersion: version, currentVersion: 1 },
+        details: { receivedVersion: version, currentVersion: 2 },
       }),
     ]);
+  });
+  it('keeps version-1 single-mark rendering pixel-identical after migration', async () => {
+    const [before, after] = await Promise.all([
+      renderAsset({
+        config: legacyBase,
+        source: { format: 'svg', bytes: svg },
+        width: 128,
+        height: 128,
+      }),
+      renderAsset({
+        config: base,
+        source: { format: 'svg', bytes: svg },
+        width: 128,
+        height: 128,
+      }),
+    ]);
+    expect(before.valid).toBe(true);
+    expect(before.value?.bytes).toEqual(after.value?.bytes);
   });
   it('keeps config and preset contracts explicitly versioned', () => {
     const schema = JSON.parse(

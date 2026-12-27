@@ -97,7 +97,7 @@ test('keeps invalid input recoverable and supports the no-logo flow', async ({
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
-        version: 2,
+        version: 3,
         source: { kind: 'file', path: 'logo.svg', format: 'svg' },
         canvas: {
           padding: 0.12,
@@ -109,7 +109,7 @@ test('keeps invalid input recoverable and supports the no-logo flow', async ({
     ),
   });
   await expect(page.locator('#status')).toHaveText(
-    'Config version 2 is newer than the supported version 1.',
+    'Config version 3 is newer than the supported version 2.',
   );
   await expect(page.locator('#status')).toHaveClass(/error/);
 

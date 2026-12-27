@@ -53,8 +53,9 @@ try {
   );
   const result = await generatePreset({
     config: {
-      version: 1,
+      version: 2,
       source: { kind: 'file', path: 'simple.svg', format: 'svg' },
+      layers: [{ version: 1, id: 'mark', type: 'mark' }],
       canvas: {
         padding: 0.12,
         background: { type: 'solid', color: '#2563EB' },

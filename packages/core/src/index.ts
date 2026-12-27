@@ -81,13 +81,36 @@ export interface Canvas {
   readonly iconColor?: string;
 }
 
-export interface IconKitConfig {
+/**
+ * Version-1 identity layer for the existing single-mark renderer. Later layer
+ * versions can add composition behavior without changing version-1 output.
+ */
+export interface MarkLayer {
+  readonly version: 1;
+  readonly id: 'mark';
+  readonly type: 'mark';
+}
+
+export type CompositionLayer = MarkLayer;
+
+export interface LegacyIconKitConfigV1 {
   readonly version: 1;
   readonly source: IconSource;
   readonly canvas: Canvas;
   readonly targets: readonly PresetId[];
   readonly vectorOutput?: VectorOutput;
 }
+
+export interface IconKitConfig {
+  readonly version: 2;
+  readonly source: IconSource;
+  readonly canvas: Canvas;
+  readonly layers: readonly [MarkLayer];
+  readonly targets: readonly PresetId[];
+  readonly vectorOutput?: VectorOutput;
+}
+
+export type CompatibleIconKitConfig = IconKitConfig | LegacyIconKitConfigV1;
 
 export interface PresetOutput {
   readonly outputDirectory: string;
