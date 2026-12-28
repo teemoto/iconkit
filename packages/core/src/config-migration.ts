@@ -43,6 +43,18 @@ export function migrateConfig(input: unknown): ValidationResult<IconKitConfig> {
   const receivedVersion = (input as Record<string, unknown>).version;
   if (!Number.isInteger(receivedVersion)) return validateConfig(input);
   const sourceVersion = receivedVersion as number;
+  if (sourceVersion === 1 && Object.hasOwn(input, 'layers'))
+    return {
+      valid: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CONFIG_INVALID',
+          path: ['layers'],
+          message: 'Version 1 configs cannot define layers.',
+        },
+      ],
+    };
   if (sourceVersion > CURRENT_CONFIG_VERSION)
     return failure(
       'CONFIG_VERSION_NEWER',

@@ -91,7 +91,18 @@ export interface MarkLayer {
   readonly type: 'mark';
 }
 
-export type CompositionLayer = MarkLayer;
+interface Layer<Type extends string> {
+  readonly version: 1;
+  readonly id: string;
+  readonly type: Type;
+}
+
+export type CompositionLayer =
+  | MarkLayer
+  | Layer<'icon'>
+  | (Layer<'background'> & { readonly paint: Background })
+  | (Layer<'accent' | 'shadow'> & { readonly color: string })
+  | (Layer<'border'> & { readonly color: string; readonly width: number });
 
 export interface LegacyIconKitConfigV1 {
   readonly version: 1;
@@ -105,7 +116,7 @@ export interface IconKitConfig {
   readonly version: 2;
   readonly source: IconSource;
   readonly canvas: Canvas;
-  readonly layers: readonly [MarkLayer];
+  readonly layers: readonly CompositionLayer[];
   readonly targets: readonly PresetId[];
   readonly vectorOutput?: VectorOutput;
 }

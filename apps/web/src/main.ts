@@ -1,7 +1,6 @@
 import './style.css';
 import {
   generateBundle,
-  hashBytes,
   initializePngDecoder,
   initializeSvgRasterizer,
   inspectPng,
@@ -9,7 +8,6 @@ import {
   listPresets,
   LUCIDE_CATALOG_VERSION,
   migrateConfig,
-  serializeConfig,
   type Diagnostic,
   type GeneratedBundle,
   type GeneratedFile,
@@ -289,51 +287,89 @@ function canvasConfig(): IconKitConfig['canvas'] {
         : { type: 'transparent' };
   const shapeValue: IconKitConfig['canvas']['shape'] =
     shape.value === 'rounded-square'
-      ? { type: 'rounded-square', cornerRadius: Number(radius.value) / 100 }
+      ? {
+          type: 'rounded-square',
+          cornerRadius: readPercentage(
+            radius,
+            loadedConfig?.canvas.shape.type === 'rounded-square'
+              ? loadedConfig.canvas.shape.cornerRadius
+              : undefined,
+          ),
+        }
       : shape.value === 'circle'
         ? { type: 'circle' }
         : { type: 'square' };
+  const savedColor = loadedConfig?.canvas.iconColor;
+  const color =
+    catalogId &&
+    (!loadedConfig || savedColor || iconColor.value !== iconColor.defaultValue)
+      ? iconColor.value
+      : savedColor;
   return {
-    padding: Number(padding.value) / 100,
+    padding: readPercentage(padding, loadedConfig?.canvas.padding),
     background: backgroundValue,
     shape: shapeValue,
-    ...(catalogId ? { iconColor: iconColor.value } : {}),
+    ...(color ? { iconColor: color } : {}),
   };
 }
 
+function readPercentage(input: HTMLInputElement, saved?: number): number {
+  const percent = Number(input.value);
+  return saved !== undefined && Math.round(saved * 100) === percent
+    ? saved
+    : percent / 100;
+}
+
 function currentConfig(format: SourceFormat = 'svg'): IconKitConfig {
-  if (catalogId)
-    return {
-      version: 2,
-      source: {
-        kind: 'catalog-icon',
-        catalog: 'lucide',
-        catalogVersion: LUCIDE_CATALOG_VERSION,
-        id: catalogId,
-      },
-      canvas: canvasConfig(),
-      layers: [{ version: 1, id: 'mark', type: 'mark' }],
-      targets: selectedPresets(),
-      vectorOutput: 'when-vector-safe',
-    };
   const savedHash =
     loadedConfig?.source.kind === 'file' &&
     loadedConfig.source.format === format &&
     loadedConfig.source.sha256
       ? { sha256: loadedConfig.source.sha256 }
       : {};
+  const canvas = canvasConfig();
+  const layers =
+    loadedConfig?.layers ??
+    ([{ version: 1, id: 'mark', type: 'mark' }] as const);
+  const hasBackgroundLayer = layers[0]?.type === 'background';
+  const savedSource = loadedConfig?.source;
+  const selected = selectedPresets();
+  const savedTargets = loadedConfig?.targets ?? [];
+  const targets = [
+    ...savedTargets.filter((id) => selected.includes(id)),
+    ...selected.filter((id) => !savedTargets.includes(id)),
+  ];
+  const vectorOutput = loadedConfig
+    ? loadedConfig.vectorOutput
+    : 'when-vector-safe';
   return {
     version: 2,
-    source: {
-      kind: 'file',
-      path: `source/input.${format}`,
-      format,
-      ...savedHash,
-    },
-    canvas: canvasConfig(),
-    layers: [{ version: 1, id: 'mark', type: 'mark' }],
-    targets: selectedPresets(),
-    vectorOutput: 'when-vector-safe',
+    source: catalogId
+      ? savedSource?.kind === 'catalog-icon' && savedSource.id === catalogId
+        ? savedSource
+        : {
+            kind: 'catalog-icon',
+            catalog: 'lucide',
+            catalogVersion: LUCIDE_CATALOG_VERSION,
+            id: catalogId,
+          }
+      : {
+          kind: 'file',
+          path: `source/input.${format}`,
+          format,
+          ...savedHash,
+        },
+    canvas:
+      hasBackgroundLayer && loadedConfig
+        ? { ...canvas, background: loadedConfig.canvas.background }
+        : canvas,
+    layers: layers.map((layer) =>
+      layer.type === 'background'
+        ? { ...layer, paint: canvas.background }
+        : layer,
+    ),
+    targets,
+    ...(vectorOutput ? { vectorOutput } : {}),
   };
 }
 
@@ -344,18 +380,22 @@ function applyConfig(config: IconKitConfig): void {
   file = undefined;
   sourceInput.value = '';
   padding.value = String(Math.round(config.canvas.padding * 100));
-  background.value = config.canvas.background.type;
-  if (config.canvas.background.type === 'solid')
-    colorFrom.value = config.canvas.background.color;
-  if (config.canvas.background.type === 'linear-gradient') {
-    colorFrom.value = config.canvas.background.from;
-    colorTo.value = config.canvas.background.to;
-    angle.value = String(config.canvas.background.angle);
+  const firstLayer = config.layers[0];
+  const paint =
+    firstLayer?.type === 'background'
+      ? firstLayer.paint
+      : config.canvas.background;
+  background.value = paint.type;
+  if (paint.type === 'solid') colorFrom.value = paint.color;
+  if (paint.type === 'linear-gradient') {
+    colorFrom.value = paint.from;
+    colorTo.value = paint.to;
+    angle.value = String(paint.angle);
   }
   shape.value = config.canvas.shape.type;
   if (config.canvas.shape.type === 'rounded-square')
     radius.value = String(Math.round(config.canvas.shape.cornerRadius * 100));
-  if (config.canvas.iconColor) iconColor.value = config.canvas.iconColor;
+  iconColor.value = config.canvas.iconColor ?? iconColor.defaultValue;
   for (const input of presetContainer.querySelectorAll<HTMLInputElement>(
     'input',
   ))
@@ -427,6 +467,7 @@ function showAndroidPreview(bundle: GeneratedBundle): void {
 async function update(): Promise<void> {
   syncControls();
   const run = ++generation;
+  downloadConfig.disabled = true;
   androidPreview.hidden = true;
   if (!file && !catalogId) {
     latestBundle = undefined;
@@ -664,6 +705,7 @@ configInput.addEventListener('change', async () => {
     if (!result.value)
       throw new Error(result.diagnostics.map((item) => item.message).join(' '));
     applyConfig(result.value);
+    void update();
     status.textContent =
       result.value.source.kind === 'catalog-icon'
         ? 'Configuration loaded. Recreating the catalog icon now.'
@@ -671,7 +713,6 @@ configInput.addEventListener('change', async () => {
     status.classList.remove('error');
     if (result.value.source.kind === 'catalog-icon') {
       showCatalogMeta(result.value.source.id);
-      void update();
     }
   } catch (error) {
     status.textContent =
@@ -685,29 +726,10 @@ download.addEventListener('click', () => {
   if (latestBundle?.zip)
     save(latestBundle.zip, 'iconkit.zip', 'application/zip');
 });
-downloadConfig.addEventListener('click', async () => {
-  if (!loadedConfig) return;
-  if (catalogId) {
-    save(
-      serializeConfig(currentConfig()),
-      'iconkit.config.json',
-      'application/json',
-    );
-    return;
+downloadConfig.addEventListener('click', () => {
+  if (latestBundle) {
+    save(latestBundle.config.bytes, 'iconkit.config.json', 'application/json');
   }
-  if (!file) return;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const format = file.name.toLowerCase().endsWith('.svg') ? 'svg' : 'png';
-  const config: IconKitConfig = {
-    ...loadedConfig,
-    source: {
-      kind: 'file',
-      path: `source/input.${format}`,
-      format,
-      sha256: await hashBytes(bytes),
-    },
-  };
-  save(serializeConfig(config), 'iconkit.config.json', 'application/json');
 });
 
 syncControls();

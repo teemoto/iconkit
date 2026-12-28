@@ -13,7 +13,11 @@ import type {
 import { migrateConfig } from './config-migration.js';
 import { inspectSvg, type SvgAsset } from './svg.js';
 import { decodePng } from './png.js';
-import { composeSvg } from './compose-svg.js';
+import { composeSvgWithArtwork } from './compose-svg.js';
+import {
+  composeLayerStack,
+  compositionBackground,
+} from './composition-layers.js';
 import { computeContainFitLayout } from './layout.js';
 import { renderSvgBackground } from './background.js';
 import { renderSvgCanvasClip } from './shape.js';
@@ -235,7 +239,10 @@ function compose(
     | 'ios'
     | 'maskable',
 ): ValidationResult<string> {
-  let canvas: Canvas = source.config.canvas;
+  let canvas: Canvas = {
+    ...source.config.canvas,
+    background: compositionBackground(source.config),
+  };
   const diagnostics: Diagnostic[] = [];
   if (mode === 'maskable') {
     const aspect = Math.max(
@@ -323,8 +330,15 @@ function compose(
       canvas = { ...canvas, shape: { type: 'square' } };
     }
   }
+  const arrange = (artwork: string) =>
+    composeLayerStack(
+      source.config.layers,
+      artwork,
+      canvas.shape,
+      mode === 'maskable' || mode === 'android-foreground',
+    );
   if (source.svg) {
-    const result = composeSvg(source.svg, canvas);
+    const result = composeSvgWithArtwork(source.svg, canvas, arrange);
     return result.value
       ? { valid: true, value: result.value.svg, diagnostics }
       : { valid: false, diagnostics: result.diagnostics };
@@ -343,13 +357,14 @@ function compose(
     };
   const { x, y, width, height } = layout.value.artwork;
   // Only internally generated data URLs enter this markup. Uploaded SVGs never get this exception.
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1 1"><defs>${background.value.defs}${clip.value.defs}</defs>${clip.value.contentOpen}${background.value.content}<image x="${x}" y="${y}" width="${width}" height="${height}" xlink:href="${source.dataUrl}"/>${clip.value.contentClose}</svg>`;
+  const artwork = `<image x="${x}" y="${y}" width="${width}" height="${height}" xlink:href="${source.dataUrl}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1 1"><defs>${background.value.defs}${clip.value.defs}</defs>${clip.value.contentOpen}${background.value.content}${arrange(artwork)}${clip.value.contentClose}</svg>`;
   return { valid: true, value: svg, diagnostics };
 }
 
 function composeAndroidBackground(source: Prepared): ValidationResult<string> {
   const diagnostics: Diagnostic[] = [];
-  let background = source.config.canvas.background;
+  let background = compositionBackground(source.config);
   if (background.type === 'transparent') {
     background = { type: 'solid', color: '#FFFFFF' };
     diagnostics.push({

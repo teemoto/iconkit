@@ -97,39 +97,57 @@ describe('CLI', () => {
       }).trim(),
     ).toBe(packageVersion);
   });
-  it('generates a catalog icon directly from a portable config', () => {
-    const root = temp();
-    const config = join(root, 'camera.iconkit.json');
-    writeFileSync(
-      config,
-      JSON.stringify({
-        version: 1,
-        source: {
-          kind: 'catalog-icon',
-          catalog: 'lucide',
-          catalogVersion: '1.50.0',
-          id: 'lucide:camera',
-        },
-        canvas: {
-          padding: 0.15,
-          background: { type: 'solid', color: '#1D4ED8' },
-          shape: { type: 'rounded-square', cornerRadius: 0.2 },
-          iconColor: '#FFFFFF',
-        },
-        targets: ['web-favicon'],
-      }),
-    );
-    const result = run(
-      'generate',
-      '--config',
-      config,
-      '--out',
-      join(root, 'assets'),
-      '--json',
-    );
-    expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(
-      readFileSync(join(root, 'assets', 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
-    ).toContain('Lucide Icons 1.50.0');
-  });
+  it.each([1, 2])(
+    'generates a catalog icon from a portable version %i config',
+    (version) => {
+      const root = temp();
+      const config = join(root, 'camera.iconkit.json');
+      writeFileSync(
+        config,
+        JSON.stringify({
+          version,
+          ...(version === 2
+            ? {
+                layers: [
+                  { version: 1, type: 'icon', id: 'artwork' },
+                  { version: 1, type: 'accent', id: 'dot', color: '#FFCC00' },
+                ],
+              }
+            : {}),
+          source: {
+            kind: 'catalog-icon',
+            catalog: 'lucide',
+            catalogVersion: '1.50.0',
+            id: 'lucide:camera',
+          },
+          canvas: {
+            padding: 0.15,
+            background: { type: 'solid', color: '#1D4ED8' },
+            shape: { type: 'rounded-square', cornerRadius: 0.2 },
+            iconColor: '#FFFFFF',
+          },
+          targets: ['web-favicon'],
+        }),
+      );
+      const result = run(
+        'generate',
+        '--config',
+        config,
+        '--out',
+        join(root, 'assets'),
+        '--json',
+      );
+      expect(result.status, result.stdout + result.stderr).toBe(0);
+      expect(
+        readFileSync(join(root, 'assets', 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
+      ).toContain('Lucide Icons 1.50.0');
+      const exported = JSON.parse(
+        readFileSync(join(root, 'assets', 'iconkit.config.json'), 'utf8'),
+      );
+      expect(exported.version).toBe(2);
+      expect(exported.layers.map(({ type }) => type)).toEqual(
+        version === 2 ? ['icon', 'accent'] : ['mark'],
+      );
+    },
+  );
 });

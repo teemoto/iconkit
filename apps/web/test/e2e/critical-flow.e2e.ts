@@ -87,6 +87,54 @@ test('creates, previews, and downloads a reproducible asset kit', async ({
   expect(signature.toString('hex')).toBe('504b0304');
 });
 
+test('imports a layered catalog config and saves its rendered configuration', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const layers = [
+    {
+      version: 1,
+      type: 'background',
+      id: 'ground',
+      paint: { type: 'solid', color: '#112233' },
+    },
+    { version: 1, type: 'shadow', id: 'depth', color: '#000000' },
+    { version: 1, type: 'icon', id: 'artwork' },
+    { version: 1, type: 'accent', id: 'dot', color: '#ffcc00' },
+    { version: 1, type: 'border', id: 'rim', color: '#ffffff', width: 0.025 },
+  ];
+  const config = {
+    version: 2,
+    source: {
+      kind: 'catalog-icon',
+      catalog: 'lucide',
+      catalogVersion: '1.50.0',
+      id: 'lucide:camera',
+    },
+    canvas: {
+      padding: 0.125,
+      background: { type: 'transparent' },
+      shape: { type: 'square' },
+    },
+    layers,
+    targets: ['web-favicon'],
+    vectorOutput: 'never',
+  };
+  await page.locator('#import-config').setInputFiles({
+    name: 'layers.iconkit.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(config)),
+  });
+  await expect(page.locator('#status')).toHaveText('Your asset kit is ready.');
+  await expect(page.locator('#hero-image')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save configuration' }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  expect(JSON.parse(Buffer.concat(chunks).toString('utf8'))).toEqual(config);
+});
+
 test('keeps invalid input recoverable and supports the no-logo flow', async ({
   page,
 }) => {

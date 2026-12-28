@@ -22,11 +22,64 @@
     },
     "layers": {
       "type": "array",
-      "description": "Ordered, versioned composition layers. Config version 2 preserves the MVP renderer through one identity mark layer.",
-      "prefixItems": [{ "$ref": "#/$defs/markLayer" }],
-      "items": false,
+      "description": "One to 16 ordered layers with unique IDs. An optional background layer comes first.",
+      "prefixItems": [
+        {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/backgroundLayer"
+            },
+            {
+              "$ref": "#/$defs/markLayer"
+            },
+            {
+              "$ref": "#/$defs/iconLayer"
+            },
+            {
+              "$ref": "#/$defs/accentLayer"
+            },
+            {
+              "$ref": "#/$defs/shadowLayer"
+            },
+            {
+              "$ref": "#/$defs/borderLayer"
+            }
+          ]
+        }
+      ],
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/markLayer"
+          },
+          {
+            "$ref": "#/$defs/iconLayer"
+          },
+          {
+            "$ref": "#/$defs/accentLayer"
+          },
+          {
+            "$ref": "#/$defs/shadowLayer"
+          },
+          {
+            "$ref": "#/$defs/borderLayer"
+          }
+        ]
+      },
+      "contains": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/markLayer"
+          },
+          {
+            "$ref": "#/$defs/iconLayer"
+          }
+        ]
+      },
+      "minContains": 1,
+      "maxContains": 1,
       "minItems": 1,
-      "maxItems": 1
+      "maxItems": 16
     },
     "targets": {
       "type": "array",
@@ -55,9 +108,117 @@
       "additionalProperties": false,
       "required": ["version", "id", "type"],
       "properties": {
-        "version": { "const": 1 },
-        "id": { "const": "mark" },
-        "type": { "const": "mark" }
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "const": "mark"
+        },
+        "type": {
+          "const": "mark"
+        }
+      }
+    },
+    "iconLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "type": {
+          "const": "icon"
+        }
+      }
+    },
+    "backgroundLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type", "paint"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "type": {
+          "const": "background"
+        },
+        "paint": {
+          "$ref": "#/$defs/background"
+        }
+      }
+    },
+    "accentLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type", "color"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "type": {
+          "const": "accent"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "shadowLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type", "color"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "type": {
+          "const": "shadow"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "borderLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "id", "type", "color", "width"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "type": {
+          "const": "border"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.2
+        }
       }
     },
     "color": {

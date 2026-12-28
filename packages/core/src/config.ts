@@ -132,26 +132,28 @@ export function validateConfig(
   range(canvas.padding, ['canvas', 'padding'], 0.4);
   if (canvas.iconColor !== undefined)
     color(canvas.iconColor, ['canvas', 'iconColor']);
-  const bgType = (canvas.background as Record<string, unknown> | undefined)
-    ?.type;
-  const bg = object(
-    canvas.background,
-    ['canvas', 'background'],
-    bgType === 'solid'
-      ? ['type', 'color']
-      : bgType === 'linear-gradient'
-        ? ['type', 'from', 'to', 'angle']
-        : ['type'],
-  );
-  if (bg.type === 'solid') color(bg.color, ['canvas', 'background', 'color']);
-  else if (bg.type === 'linear-gradient') {
-    color(bg.from, ['canvas', 'background', 'from']);
-    color(bg.to, ['canvas', 'background', 'to']);
-    range(bg.angle, ['canvas', 'background', 'angle'], 359);
-    if (!Number.isInteger(bg.angle))
-      fail(['canvas', 'background', 'angle'], 'Expected an integer angle.');
-  } else if (bg.type !== 'transparent')
-    fail(['canvas', 'background', 'type'], 'Unknown background type.');
+  const validateBackground = (value: unknown, path: (string | number)[]) => {
+    const type = (value as Record<string, unknown> | undefined)?.type;
+    const bg = object(
+      value,
+      path,
+      type === 'solid'
+        ? ['type', 'color']
+        : type === 'linear-gradient'
+          ? ['type', 'from', 'to', 'angle']
+          : ['type'],
+    );
+    if (bg.type === 'solid') color(bg.color, [...path, 'color']);
+    else if (bg.type === 'linear-gradient') {
+      color(bg.from, [...path, 'from']);
+      color(bg.to, [...path, 'to']);
+      range(bg.angle, [...path, 'angle'], 359);
+      if (!Number.isInteger(bg.angle))
+        fail([...path, 'angle'], 'Expected an integer angle.');
+    } else if (bg.type !== 'transparent')
+      fail([...path, 'type'], 'Unknown background type.');
+  };
+  validateBackground(canvas.background, ['canvas', 'background']);
   const shapeType = (canvas.shape as Record<string, unknown> | undefined)?.type;
   const shape = object(
     canvas.shape,
@@ -162,20 +164,66 @@ export function validateConfig(
     range(shape.cornerRadius, ['canvas', 'shape', 'cornerRadius'], 0.5);
   else if (shape.type !== 'square' && shape.type !== 'circle')
     fail(['canvas', 'shape', 'type'], 'Unknown shape.');
-  if (!Array.isArray(config.layers) || config.layers.length !== 1) {
-    fail(['layers'], 'Version 2 requires exactly one mark layer.');
+  if (
+    !Array.isArray(config.layers) ||
+    config.layers.length < 1 ||
+    config.layers.length > 16
+  ) {
+    fail(['layers'], 'Use one to 16 composition layers.');
   } else {
-    const layer = object(
-      config.layers[0],
-      ['layers', 0],
-      ['version', 'id', 'type'],
-    );
-    if (layer.version !== 1)
-      fail(['layers', 0, 'version'], 'Only mark layer version 1 is supported.');
-    if (layer.id !== 'mark')
-      fail(['layers', 0, 'id'], 'Expected the identity mark layer ID.');
-    if (layer.type !== 'mark')
-      fail(['layers', 0, 'type'], 'Expected a mark layer.');
+    const ids = new Set<string>();
+    let artworkCount = 0;
+    for (const [index, value] of config.layers.entries()) {
+      const path = ['layers', index];
+      const type = (value as Record<string, unknown> | undefined)?.type;
+      const fields = ['version', 'id', 'type'];
+      if (type === 'background') fields.push('paint');
+      if (type === 'accent' || type === 'shadow' || type === 'border')
+        fields.push('color');
+      if (type === 'border') fields.push('width');
+      const layer = object(value, path, fields);
+      if (layer.version !== 1)
+        fail([...path, 'version'], 'Only layer version 1 is supported.');
+      if (
+        typeof layer.id !== 'string' ||
+        !/^[a-z][a-z0-9-]{0,31}$/.test(layer.id)
+      )
+        fail(
+          [...path, 'id'],
+          'Expected a lowercase layer identifier of up to 32 characters.',
+        );
+      else if (ids.has(layer.id))
+        fail([...path, 'id'], 'Layer identifiers must be unique.');
+      else ids.add(layer.id);
+      switch (type) {
+        case 'mark':
+          if (layer.id !== 'mark')
+            fail([...path, 'id'], 'Expected the identity mark layer ID.');
+          artworkCount += 1;
+          break;
+        case 'icon':
+          artworkCount += 1;
+          break;
+        case 'background':
+          if (index !== 0) fail(path, 'The background layer must be first.');
+          validateBackground(layer.paint, [...path, 'paint']);
+          break;
+        case 'border':
+          range(layer.width, [...path, 'width'], 0.2);
+          if (layer.width === 0)
+            fail([...path, 'width'], 'Border width must be positive.');
+          color(layer.color, [...path, 'color']);
+          break;
+        case 'accent':
+        case 'shadow':
+          color(layer.color, [...path, 'color']);
+          break;
+        default:
+          fail([...path, 'type'], 'Unknown layer type.');
+      }
+    }
+    if (artworkCount !== 1)
+      fail(['layers'], 'Use exactly one icon or identity mark layer.');
   }
   if (
     !Array.isArray(config.targets) ||

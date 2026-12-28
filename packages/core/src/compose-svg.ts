@@ -95,6 +95,14 @@ export function composeSvg(
   source: SvgAsset,
   canvas: Canvas,
 ): ValidationResult<SvgComposition> {
+  return composeSvgWithArtwork(source, canvas, (artwork) => artwork);
+}
+
+export function composeSvgWithArtwork(
+  source: SvgAsset,
+  canvas: Canvas,
+  arrange: (artwork: string) => string,
+): ValidationResult<SvgComposition> {
   const inspected = inspectSvg(source.svg);
   if (!inspected.valid || !inspected.value) {
     return { valid: false, diagnostics: inspected.diagnostics };
@@ -132,7 +140,8 @@ export function composeSvg(
   const sourceMarkup = prefixSourceIds(source.svg);
   const color = canvas.iconColor ? ` color="${canvas.iconColor}"` : '';
   const defs = `${background.value.defs}${clip.value.defs}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${defs ? `<defs>${defs}</defs>` : ''}${clip.value.contentOpen}${background.value.content}<g transform="translate(${formatNumber(translateX)} ${formatNumber(translateY)}) scale(${formatNumber(scale)})"${color}>${sourceMarkup}</g>${clip.value.contentClose}</svg>`;
+  const mark = `<g transform="translate(${formatNumber(translateX)} ${formatNumber(translateY)}) scale(${formatNumber(scale)})"${color}>${sourceMarkup}</g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${defs ? `<defs>${defs}</defs>` : ''}${clip.value.contentOpen}${background.value.content}${arrange(mark)}${clip.value.contentClose}</svg>`;
 
   return { valid: true, value: { svg, layout: layout.value }, diagnostics: [] };
 }

@@ -6,6 +6,8 @@ Notable changes to the public IconKit packages are recorded here.
 
 ### Changed
 
+- Added background, icon, accent, border, and shadow layers to config version 2
+  and the shared renderer. The CLI and browser can reproduce layered configs.
 - Config version 2 adds an explicit version-1 identity mark layer. Existing
   version-1 configs migrate automatically and retain pixel-identical output.
 

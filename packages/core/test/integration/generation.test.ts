@@ -153,6 +153,84 @@ describe('config validation', () => {
   });
 });
 describe('complete bundle generation', () => {
+  it('paints each layer in order and separates the Android background', async () => {
+    const config: IconKitConfig = {
+      ...base,
+      layers: [
+        {
+          version: 1,
+          type: 'background',
+          id: 'ground',
+          paint: { type: 'solid', color: '#FFFFFF' },
+        },
+        { version: 1, type: 'shadow', id: 'depth', color: '#000000' },
+        { version: 1, type: 'icon', id: 'artwork' },
+        { version: 1, type: 'accent', id: 'dot', color: '#0000FF' },
+        {
+          version: 1,
+          type: 'border',
+          id: 'rim',
+          color: '#00FF00',
+          width: 0.05,
+        },
+      ],
+    };
+    const request = { config, source: { format: 'svg', bytes: svg } } as const;
+    const rendered = await renderAsset({ ...request, width: 100, height: 100 });
+    expect(rendered.valid, JSON.stringify(rendered.diagnostics)).toBe(true);
+    const pixels = (await decodePng(rendered.value!.bytes)).value!.pixels;
+    const pixel = (x: number, y: number) =>
+      Array.from(pixels.slice((y * 100 + x) * 4, (y * 100 + x) * 4 + 4));
+    expect(pixel(10, 10)).toEqual([255, 255, 255, 255]);
+    expect(pixel(50, 50)).toEqual([255, 0, 0, 255]);
+    expect(pixel(68, 32)).toEqual([0, 0, 255, 255]);
+    expect(pixel(50, 72)[0]).toBeLessThan(255);
+    expect(pixel(2, 50)).toEqual([0, 255, 0, 255]);
+
+    const bundle = await generateBundle(request);
+    expect(bundle.valid, JSON.stringify(bundle.diagnostics)).toBe(true);
+    const files = bundle.value!.files;
+    const androidBackground = files.find((file) =>
+      file.path.endsWith('mipmap-mdpi/ic_launcher_background.png'),
+    );
+    const androidForeground = files.find((file) =>
+      file.path.endsWith('mipmap-mdpi/ic_launcher_foreground.png'),
+    );
+    expect(
+      Array.from(
+        (await decodePng(androidBackground!.bytes)).value!.pixels.slice(0, 4),
+      ),
+    ).toEqual([255, 255, 255, 255]);
+    expect((await decodePng(androidForeground!.bytes)).value!.pixels[3]).toBe(
+      0,
+    );
+    expect(files.find((file) => file.path === 'iconkit.svg')).toBeDefined();
+    const saved = JSON.parse(
+      new TextDecoder().decode(bundle.value!.config.bytes),
+    );
+    expect(saved.layers).toEqual(config.layers);
+    expect(
+      (await generateBundle({ ...request, config: saved })).value?.files,
+    ).toEqual(files);
+  });
+
+  it('rejects duplicate artwork, duplicate IDs, and misplaced backgrounds', () => {
+    const mark = base.layers[0]!;
+    const background = {
+      version: 1,
+      type: 'background',
+      id: 'ground',
+      paint: { type: 'transparent' },
+    };
+    const accent = { version: 1, type: 'accent', id: 'mark', color: '#0000FF' };
+    for (const layers of [
+      [mark, mark],
+      [mark, background],
+      [mark, accent],
+    ])
+      expect(validateConfig({ ...base, layers }).valid).toBe(false);
+  });
+
   it.each(['svg', 'png'] as const)(
     'renders all presets and reproduces portable %s bundles',
     async (format) => {
