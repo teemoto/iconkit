@@ -102,6 +102,7 @@ export function composeSvgWithArtwork(
   source: SvgAsset,
   canvas: Canvas,
   arrange: (artwork: string) => string,
+  arrangeBackground: (content: string) => string = (content) => content,
 ): ValidationResult<SvgComposition> {
   const inspected = inspectSvg(source.svg);
   if (!inspected.valid || !inspected.value) {
@@ -141,7 +142,7 @@ export function composeSvgWithArtwork(
   const color = canvas.iconColor ? ` color="${canvas.iconColor}"` : '';
   const defs = `${background.value.defs}${clip.value.defs}`;
   const mark = `<g transform="translate(${formatNumber(translateX)} ${formatNumber(translateY)}) scale(${formatNumber(scale)})"${color}>${sourceMarkup}</g>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${defs ? `<defs>${defs}</defs>` : ''}${clip.value.contentOpen}${background.value.content}${arrange(mark)}${clip.value.contentClose}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${defs ? `<defs>${defs}</defs>` : ''}${clip.value.contentOpen}${arrangeBackground(background.value.content)}${arrange(mark)}${clip.value.contentClose}</svg>`;
 
   return { valid: true, value: { svg, layout: layout.value }, diagnostics: [] };
 }

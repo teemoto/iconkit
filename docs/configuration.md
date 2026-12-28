@@ -99,6 +99,23 @@ translucent ellipse below center. A `border` follows the canvas shape with a
 normalized width greater than zero and at most 0.2. Maskable PWA and Android
 adaptive foreground outputs inset the border for launcher masks.
 
+Each layer can set optional properties in `presentation`.
+
+| Property   | Range                                 | Default |
+| ---------- | ------------------------------------- | ------- |
+| `x`, `y`   | −1 to 1, in canvas widths and heights | 0       |
+| `scale`    | 0.01 to 4                             | 1       |
+| `rotation` | −360 to 360 clockwise degrees         | 0       |
+| `opacity`  | 0 to 1                                | 1       |
+| `visible`  | Boolean                               | true    |
+
+Scaling and rotation use the canvas center. The offsets then move the layer
+right and down for positive values. Opacity applies to the whole layer, and
+hidden layers remain in the config. Later entries paint over earlier entries.
+The background layer stays first, and mobile presets that require an opaque
+background fill any exposed area with white. Review launcher previews after
+moving, scaling, or rotating foreground layers.
+
 Load the config in the browser to preview and export it, or pass it to
 `iconkit generate --config`. In the browser, the background controls edit the
 explicit background layer when present.

@@ -65,6 +65,16 @@ describe('config validation', () => {
     {},
     { ...base, version: 3 },
     { ...base, layers: [] },
+    ...[
+      { scale: 0 },
+      { x: 2 },
+      { opacity: NaN },
+      { visible: 'false' },
+      { zIndex: 2 },
+    ].map((presentation) => ({
+      ...base,
+      layers: [{ ...base.layers[0], presentation }],
+    })),
     { ...base, layers: [{ version: 2, id: 'mark', type: 'mark' }] },
     { ...base, targets: ['pwa', 'pwa'] },
     { ...base, extra: true },
@@ -153,6 +163,92 @@ describe('config validation', () => {
   });
 });
 describe('complete bundle generation', () => {
+  it('applies transforms, opacity, visibility, and back-to-front order', async () => {
+    const icon = {
+      version: 1,
+      type: 'icon',
+      id: 'artwork',
+      presentation: { x: 0.2, scale: 0.5, rotation: 90, opacity: 0.5 },
+    } as const;
+    const accent = {
+      version: 1,
+      type: 'accent',
+      id: 'dot',
+      color: '#0000FF',
+    } as const;
+    const render = async (layers: IconKitConfig['layers']) => {
+      const result = await renderAsset({
+        config: { ...base, layers },
+        source: { format: 'svg', bytes: svg },
+        width: 100,
+        height: 100,
+      });
+      expect(result.valid, JSON.stringify(result.diagnostics)).toBe(true);
+      const { pixels } = (await decodePng(result.value!.bytes)).value!;
+      return (x: number, y: number) =>
+        Array.from(pixels.slice((y * 100 + x) * 4, (y * 100 + x) * 4 + 4));
+    };
+    const transformed = await render([
+      icon,
+      { ...accent, presentation: { visible: false } },
+    ]);
+    expect(transformed(50, 50)[3]).toBe(0);
+    expect(transformed(70, 65)).toEqual([255, 0, 0, 128]);
+    expect(transformed(70, 75)[3]).toBe(0);
+    expect(transformed(81, 50)[3]).toBe(0);
+    expect((await render([icon, accent]))(68, 35)).toEqual([0, 0, 255, 255]);
+    expect((await render([accent, icon]))(68, 35)[0]).toBeGreaterThan(0);
+  });
+
+  it('fills exposed mobile background pixels with white', async () => {
+    const config: IconKitConfig = {
+      ...base,
+      targets: ['android-app-icon', 'ios-app-icon'],
+      layers: [
+        {
+          version: 1,
+          type: 'background',
+          id: 'ground',
+          paint: { type: 'solid', color: '#0000FF' },
+          presentation: { scale: 0.5 },
+        },
+        {
+          version: 1,
+          type: 'icon',
+          id: 'artwork',
+          presentation: { visible: false },
+        },
+      ],
+    };
+    const request = { config, source: { format: 'svg', bytes: svg } } as const;
+    const standard = await renderAsset({ ...request, width: 32, height: 32 });
+    expect((await decodePng(standard.value!.bytes)).value!.pixels[3]).toBe(0);
+    const bundle = await generateBundle(request);
+    expect(bundle.valid, JSON.stringify(bundle.diagnostics)).toBe(true);
+    const monochrome = bundle.value!.files.find((file) =>
+      file.path.endsWith('mipmap-mdpi/ic_launcher_monochrome.png'),
+    );
+    const monochromePixels = (await decodePng(monochrome!.bytes)).value!.pixels;
+    expect(
+      monochromePixels.some((value, index) => index % 4 === 3 && value !== 0),
+    ).toBe(false);
+    for (const suffix of [
+      'mipmap-mdpi/ic_launcher_background.png',
+      'AppIcon-180.png',
+    ]) {
+      const file = bundle.value!.files.find((item) =>
+        item.path.endsWith(suffix),
+      );
+      const { pixels, width, height } = (await decodePng(file!.bytes)).value!;
+      const center =
+        (Math.floor(height / 2) * width + Math.floor(width / 2)) * 4;
+      expect(Array.from(pixels.slice(0, 4))).toEqual([255, 255, 255, 255]);
+      expect(Array.from(pixels.slice(center, center + 4))).toEqual([
+        0, 0, 255, 255,
+      ]);
+    }
+  });
+
   it('paints each layer in order and separates the Android background', async () => {
     const config: IconKitConfig = {
       ...base,

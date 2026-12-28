@@ -99,7 +99,18 @@ test('imports a layered catalog config and saves its rendered configuration', as
       paint: { type: 'solid', color: '#112233' },
     },
     { version: 1, type: 'shadow', id: 'depth', color: '#000000' },
-    { version: 1, type: 'icon', id: 'artwork' },
+    {
+      version: 1,
+      type: 'icon',
+      id: 'artwork',
+      presentation: {
+        x: 0.08,
+        y: -0.03,
+        scale: 0.8,
+        rotation: 18,
+        opacity: 0.9,
+      },
+    },
     { version: 1, type: 'accent', id: 'dot', color: '#ffcc00' },
     { version: 1, type: 'border', id: 'rim', color: '#ffffff', width: 0.025 },
   ];

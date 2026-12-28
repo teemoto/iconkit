@@ -176,12 +176,48 @@ export function validateConfig(
     for (const [index, value] of config.layers.entries()) {
       const path = ['layers', index];
       const type = (value as Record<string, unknown> | undefined)?.type;
-      const fields = ['version', 'id', 'type'];
+      const fields = ['version', 'id', 'type', 'presentation'];
       if (type === 'background') fields.push('paint');
       if (type === 'accent' || type === 'shadow' || type === 'border')
         fields.push('color');
       if (type === 'border') fields.push('width');
       const layer = object(value, path, fields);
+      if (layer.presentation !== undefined) {
+        const stylePath = [...path, 'presentation'];
+        const presentation = object(layer.presentation, stylePath, [
+          'x',
+          'y',
+          'scale',
+          'rotation',
+          'opacity',
+          'visible',
+        ]);
+        for (const [key, min, max] of [
+          ['x', -1, 1],
+          ['y', -1, 1],
+          ['scale', 0.01, 4],
+          ['rotation', -360, 360],
+          ['opacity', 0, 1],
+        ] as const) {
+          const field = presentation[key];
+          if (
+            field !== undefined &&
+            (typeof field !== 'number' ||
+              !Number.isFinite(field) ||
+              field < min ||
+              field > max)
+          )
+            fail(
+              [...stylePath, key],
+              `Expected a number from ${min} to ${max}.`,
+            );
+        }
+        if (
+          presentation.visible !== undefined &&
+          typeof presentation.visible !== 'boolean'
+        )
+          fail([...stylePath, 'visible'], 'Expected a boolean.');
+      }
       if (layer.version !== 1)
         fail([...path, 'version'], 'Only layer version 1 is supported.');
       if (

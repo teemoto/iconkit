@@ -103,11 +103,52 @@
     }
   },
   "$defs": {
+    "layerPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 4,
+          "default": 1
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "default": 0
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
     "markLayer": {
       "type": "object",
       "additionalProperties": false,
       "required": ["version", "id", "type"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },
@@ -124,6 +165,7 @@
       "additionalProperties": false,
       "required": ["version", "id", "type"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },
@@ -141,6 +183,7 @@
       "additionalProperties": false,
       "required": ["version", "id", "type", "paint"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },
@@ -161,6 +204,7 @@
       "additionalProperties": false,
       "required": ["version", "id", "type", "color"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },
@@ -181,6 +225,7 @@
       "additionalProperties": false,
       "required": ["version", "id", "type", "color"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },
@@ -201,6 +246,7 @@
       "additionalProperties": false,
       "required": ["version", "id", "type", "color", "width"],
       "properties": {
+        "presentation": { "$ref": "#/$defs/layerPresentation" },
         "version": {
           "const": 1
         },

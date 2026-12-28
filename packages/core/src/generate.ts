@@ -15,6 +15,8 @@ import { inspectSvg, type SvgAsset } from './svg.js';
 import { decodePng } from './png.js';
 import { composeSvgWithArtwork } from './compose-svg.js';
 import {
+  arrangeBackground,
+  backgroundNeedsWhite,
   composeLayerStack,
   compositionBackground,
 } from './composition-layers.js';
@@ -265,8 +267,7 @@ function compose(
     canvas = { ...canvas, padding };
   }
   if (mode === 'ios') {
-    if (canvas.background.type === 'transparent') {
-      canvas = { ...canvas, background: { type: 'solid', color: '#FFFFFF' } };
+    if (backgroundNeedsWhite(source.config)) {
       diagnostics.push({
         severity: 'warning',
         code: 'IOS_OPAQUE_BACKGROUND_APPLIED',
@@ -308,8 +309,7 @@ function compose(
     if (mode === 'android-round')
       canvas = { ...canvas, shape: { type: 'circle' } };
     if (mode === 'android-play') {
-      if (canvas.background.type === 'transparent') {
-        canvas = { ...canvas, background: { type: 'solid', color: '#FFFFFF' } };
+      if (backgroundNeedsWhite(source.config)) {
         diagnostics.push({
           severity: 'warning',
           code: 'ANDROID_OPAQUE_BACKGROUND_APPLIED',
@@ -337,8 +337,14 @@ function compose(
       canvas.shape,
       mode === 'maskable' || mode === 'android-foreground',
     );
+  const paint = (content: string) =>
+    arrangeBackground(
+      source.config,
+      content,
+      mode === 'ios' || mode === 'android-play',
+    );
   if (source.svg) {
-    const result = composeSvgWithArtwork(source.svg, canvas, arrange);
+    const result = composeSvgWithArtwork(source.svg, canvas, arrange, paint);
     return result.value
       ? { valid: true, value: result.value.svg, diagnostics }
       : { valid: false, diagnostics: result.diagnostics };
@@ -358,15 +364,14 @@ function compose(
   const { x, y, width, height } = layout.value.artwork;
   // Only internally generated data URLs enter this markup. Uploaded SVGs never get this exception.
   const artwork = `<image x="${x}" y="${y}" width="${width}" height="${height}" xlink:href="${source.dataUrl}"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1 1"><defs>${background.value.defs}${clip.value.defs}</defs>${clip.value.contentOpen}${background.value.content}${arrange(artwork)}${clip.value.contentClose}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1 1"><defs>${background.value.defs}${clip.value.defs}</defs>${clip.value.contentOpen}${paint(background.value.content)}${arrange(artwork)}${clip.value.contentClose}</svg>`;
   return { valid: true, value: svg, diagnostics };
 }
 
 function composeAndroidBackground(source: Prepared): ValidationResult<string> {
   const diagnostics: Diagnostic[] = [];
-  let background = compositionBackground(source.config);
-  if (background.type === 'transparent') {
-    background = { type: 'solid', color: '#FFFFFF' };
+  const background = compositionBackground(source.config);
+  if (backgroundNeedsWhite(source.config)) {
     diagnostics.push({
       severity: 'warning',
       code: 'ANDROID_OPAQUE_BACKGROUND_APPLIED',
@@ -381,7 +386,7 @@ function composeAndroidBackground(source: Prepared): ValidationResult<string> {
     return { valid: false, diagnostics: rendered.diagnostics };
   return {
     valid: true,
-    value: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><defs>${rendered.value.defs}</defs>${rendered.value.content}</svg>`,
+    value: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><defs>${rendered.value.defs}</defs>${arrangeBackground(source.config, rendered.value.content, true)}</svg>`,
     diagnostics,
   };
 }

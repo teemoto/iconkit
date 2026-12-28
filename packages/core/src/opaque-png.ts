@@ -270,8 +270,7 @@ export function createMonochromePng(
           maxY = Math.max(maxY, y);
         }
       }
-    if (maxX < 0) return failure();
-    let solidRectangle = true;
+    let solidRectangle = maxX >= 0;
     for (let y = minY; y <= maxY && solidRectangle; y++)
       for (let x = minX; x <= maxX; x++)
         if (image.pixels[(y * image.width + x) * 4 + 3] !== 255) {

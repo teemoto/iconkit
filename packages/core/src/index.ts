@@ -85,16 +85,24 @@ export interface Canvas {
  * Version-1 identity layer for the existing single-mark renderer. Later layer
  * versions can add composition behavior without changing version-1 output.
  */
-export interface MarkLayer {
-  readonly version: 1;
+export interface MarkLayer extends Layer<'mark'> {
   readonly id: 'mark';
-  readonly type: 'mark';
+}
+
+export interface LayerPresentation {
+  readonly x?: number;
+  readonly y?: number;
+  readonly scale?: number;
+  readonly rotation?: number;
+  readonly opacity?: number;
+  readonly visible?: boolean;
 }
 
 interface Layer<Type extends string> {
   readonly version: 1;
   readonly id: string;
   readonly type: Type;
+  readonly presentation?: LayerPresentation;
 }
 
 export type CompositionLayer =

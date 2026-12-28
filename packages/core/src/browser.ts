@@ -5,6 +5,7 @@ export type {
   Diagnostic,
   GeneratedFile,
   IconKitConfig,
+  LayerPresentation,
   LegacyIconKitConfigV1,
   PresetId,
   SourceFormat,
